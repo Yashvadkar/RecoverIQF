@@ -1,0 +1,30 @@
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and debug files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+recoveriq_debug.txt
+
+# Build outputs
+dist/
+build/
+coverage/
+
+# Tool and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local Supabase data
+supabase/.temp/
