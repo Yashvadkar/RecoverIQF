@@ -63,7 +63,8 @@ export default async function AgentPage({ searchParams }: AgentPageProps) {
           page={page}
           pageSize={pageSize}
           totalCount={totalCount}
-          buildHref={(p) => buildQueryHref("/agent", params, { page: p })}
+          prevHref={buildQueryHref("/agent", params, { page: page - 1 })}
+          nextHref={buildQueryHref("/agent", params, { page: page + 1 })}
         />
       </div>
     </RoleShell>
