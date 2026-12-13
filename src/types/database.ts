@@ -784,6 +784,68 @@ export type Database = {
           },
         ]
       }
+      import_runs: {
+        Row: {
+          actor_id: string
+          created_at: string
+          filename: string | null
+          id: string
+          inserted: number
+          rejected: number
+          rows_total: number
+          skipped_invalid: number
+          unchanged: number
+          updated: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          created_at?: string
+          filename?: string | null
+          id?: string
+          inserted?: number
+          rejected?: number
+          rows_total: number
+          skipped_invalid?: number
+          unchanged?: number
+          updated?: number
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          filename?: string | null
+          id?: string
+          inserted?: number
+          rejected?: number
+          rows_total?: number
+          skipped_invalid?: number
+          unchanged?: number
+          updated?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_runs_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "agent_performance"
+            referencedColumns: ["agent_id"]
+          },
+          {
+            foreignKeyName: "import_runs_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "agent_workload"
+            referencedColumns: ["agent_id"]
+          },
+          {
+            foreignKeyName: "import_runs_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       loan_accounts: {
         Row: {
           account_number: string
@@ -1058,6 +1120,59 @@ export type Database = {
           {
             foreignKeyName: "payments_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      policy_changes: {
+        Row: {
+          changed_by: string | null
+          created_at: string
+          id: string
+          key: string
+          new_value: NonNullable<Json>
+          old_value: Json | null
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          key: string
+          new_value: NonNullable<Json>
+          old_value?: Json | null
+          reason: string
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          key?: string
+          new_value?: NonNullable<Json>
+          old_value?: Json | null
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "policy_changes_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "agent_performance"
+            referencedColumns: ["agent_id"]
+          },
+          {
+            foreignKeyName: "policy_changes_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "agent_workload"
+            referencedColumns: ["agent_id"]
+          },
+          {
+            foreignKeyName: "policy_changes_changed_by_fkey"
+            columns: ["changed_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1877,6 +1992,72 @@ export type Database = {
           },
         ]
       }
+      outreach_blocked_reasons: {
+        Row: {
+          nudges: number | null
+          reason: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      outreach_by_day: {
+        Row: {
+          blocked: number | null
+          channel: Database["public"]["Enums"]["nudge_channel"] | null
+          day: string | null
+          failed: number | null
+          kind: string | null
+          queued: number | null
+          sent: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      outreach_conversion: {
+        Row: {
+          paid_within_7_days: number | null
+          reminders_sent: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      portfolio_segments: {
+        Row: {
+          amount_remaining: number | null
+          avg_score: number | null
+          behaviour: string | null
+          cases: number | null
+          dpd_bucket: string | null
+          risk_band: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      reconciliation_exceptions: {
+        Row: {
+          amount: number | null
+          case_id: string | null
+          detail: Json | null
+          detected_at: string | null
+          kind: string | null
+          payment_id: string | null
+          severity: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      reconciliation_summary: {
+        Row: {
+          confirmed_amount: number | null
+          confirmed_count: number | null
+          exception_count: number | null
+          failed_count: number | null
+          pending_amount: number | null
+          pending_count: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       state_sentiment: {
         Row: {
           avg_sentiment: number | null
@@ -1991,6 +2172,10 @@ export type Database = {
       }
       sweep_promises: { Args: { p_actor?: string }; Returns: Json }
       sync_agent_batch: { Args: { p_items: Json }; Returns: Json }
+      update_policy: {
+        Args: { p_key: string; p_reason: string; p_value: Json }
+        Returns: Json
+      }
       verify_audit_chain: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
