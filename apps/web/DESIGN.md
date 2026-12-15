@@ -1,0 +1,28 @@
+# RecoverIQ Design System Lock (`DESIGN.md`)
+
+- **Archetype:** Mature Fintech / Debt Recovery Operations (`enterprise-saas` + warm paper palette per Handoff Report §7)
+- **Theme Polarity:** Light paper (`#F5F0E6` canvas, `#FFFCF5` elevated surfaces, `#DDD5C7` hairline borders)
+- **Primary Palette Tokens:**
+  - `--rq-bg-page: #F5F0E6`
+  - `--rq-bg-surface: #FFFCF5`
+  - `--rq-bg-muted: #EFE8DA`
+  - `--rq-border: #DDD5C7`
+  - `--rq-border-strong: #C9BFA9`
+  - `--rq-ink: #1F1B16`
+  - `--rq-ink-muted: #5C5449`
+  - `--rq-ink-subtle: #786F62`
+  - `--rq-teal: #1F5C4D`
+  - `--rq-teal-hover: #17463A`
+  - `--rq-teal-soft: #E5EFEA`
+  - `--rq-gold: #8A7432`
+  - `--rq-gold-soft: #F4EEDB`
+  - `--rq-amber: #9A6316`
+  - `--rq-amber-soft: #F9EEDB`
+  - `--rq-danger: #9B2C2C`
+  - `--rq-danger-soft: #FBEAEA`
+- **Typography:** System humanist sans (`Inter`, `-apple-system`, `Segoe UI`, `sans-serif`) + monospace/tabular numeric alignment (`font-variant-numeric: tabular-nums`) on currency, DPD, risk scores, IDs, and timestamps.
+- **Radii & Elevation (Strict 2-level discipline):**
+  - `--rq-radius-sm: 6px` (buttons, inputs, badges, chips)
+  - `--rq-radius-md: 10px` (cards, drawers, tables, modals)
+  - Shadows restrained (`0 1px 2px rgba(31, 27, 22, 0.05)` resting, subtle `translateY(-2px)` on interactive cards only)
+- **Forbidden Patterns:** Zero purple/violet gradients, zero sparkle or AI marketing icons, zero neon glow hover states, zero fake live metrics, zero placeholder unclickable controls, zero `2000+` line component monoliths.
