@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { formatINR, formatPercent } from "@/lib/format";
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -109,7 +110,7 @@ export function PageTransition({ children, className }: PageTransitionProps) {
 
 export interface CountUpProps {
   value: number;
-  format?: (val: number) => string;
+  format?: "number" | "inr" | "percent";
   durationMs?: number;
   className?: string;
 }
@@ -119,7 +120,7 @@ export interface CountUpProps {
  */
 export function CountUp({
   value,
-  format = (n) => String(Math.round(n)),
+  format = "number",
   durationMs = 280,
   className,
 }: CountUpProps) {
@@ -154,5 +155,12 @@ export function CountUp({
   const shownValue =
     prefersReduced || !Number.isFinite(value) ? value : animatedValue;
 
-  return <span className={className}>{format(shownValue)}</span>;
+  const formattedValue =
+    format === "inr"
+      ? formatINR(Math.round(shownValue))
+      : format === "percent"
+        ? formatPercent(shownValue)
+        : String(Math.round(shownValue));
+
+  return <span className={className}>{formattedValue}</span>;
 }

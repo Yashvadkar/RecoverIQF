@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { signOut } from "@/app/login/actions";
 import { AppShell, type NavItem } from "@/components/ui/app-shell";
+import { clearOfflineStore } from "@/lib/offline/db";
 
 export type ShellRole = "agent" | "l2_manager" | "l1_manager" | "executive";
 
@@ -74,8 +75,13 @@ export function RoleShell({
   const [, startTransition] = React.useTransition();
 
   const handleSignOut = React.useCallback(() => {
-    startTransition(() => {
-      void signOut();
+    startTransition(async () => {
+      try {
+        await clearOfflineStore();
+      } catch {
+        // Proceed with sign-out even if IndexedDB is unavailable
+      }
+      await signOut();
     });
   }, []);
 

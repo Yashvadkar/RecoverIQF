@@ -94,7 +94,7 @@ export function DevComponentsShowcase() {
         <StatCard
           label="Sample CountUp"
           icon={IndianRupee}
-          value={<CountUp value={145000} format={formatINR} />}
+          value={<CountUp value={145000} format="inr" />}
           hint="Always ends on exact value"
         />
         <StatCard label="Tap target min" value="44 px" hint="48 px for primary field actions" />

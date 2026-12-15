@@ -1,12 +1,12 @@
 import { requireRole } from "@/lib/auth";
 import { PageHeader } from "@/components/layout/page-header";
 import { RoleShell } from "@/components/role-shell";
+import { OfflineBanner } from "@/components/ui/offline-banner";
 import { Pagination } from "@/components/ui/pagination";
 import { WorklistFiltersBar } from "@/features/cases/components/worklist-filters";
 import { WorklistList } from "@/features/cases/components/worklist-list";
 import { getAgentWorklist, getDemoModeFlag } from "@/features/cases/queries";
 import {
-  buildQueryHref,
   getSingleParam,
   type SearchParamInput,
 } from "@/lib/ui/search-params";
@@ -49,6 +49,8 @@ export default async function AgentPage({ searchParams }: AgentPageProps) {
           description="Risk-sorted field recovery queue."
         />
 
+        <OfflineBanner />
+
         <WorklistFiltersBar
           basePath="/agent"
           currentParams={params}
@@ -63,7 +65,7 @@ export default async function AgentPage({ searchParams }: AgentPageProps) {
           page={page}
           pageSize={pageSize}
           totalCount={totalCount}
-          buildHref={(p) => buildQueryHref("/agent", params, { page: p })}
+          basePath="/agent"
         />
       </div>
     </RoleShell>

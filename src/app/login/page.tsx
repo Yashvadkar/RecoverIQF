@@ -1,5 +1,7 @@
-import { Clock, FileCheck2, Shield, ShieldCheck } from "lucide-react";
+import { Clock, FileCheck2, ShieldCheck } from "lucide-react";
 import { FadeIn } from "@/components/motion/primitives";
+import { LoginHero3D } from "@/components/three/login-hero";
+import { RecoverIQLogo } from "@/components/ui/logo";
 import {
   Card,
   CardContent,
@@ -46,17 +48,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       {/* Desktop institutional panel */}
       <aside className="hidden flex-col justify-between border-r border-sidebar-border bg-sidebar p-10 text-sidebar-foreground lg:flex">
         <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-lg border border-sidebar-border bg-sidebar-accent text-sidebar-primary">
-            <Shield className="size-5" strokeWidth={1.75} aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-lg font-bold tracking-tight text-sidebar-foreground">
-              RecoverIQ
-            </p>
-            <p className="text-caption text-sidebar-foreground/75">
-              Debt Recovery Operations
-            </p>
-          </div>
+          <RecoverIQLogo
+            markClassName="size-8 text-sidebar-primary"
+            textClassName="text-xl text-sidebar-foreground"
+          />
         </div>
 
         <FadeIn className="my-auto max-w-md space-y-8 py-8">
@@ -93,6 +88,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               );
             })}
           </ul>
+
+          <LoginHero3D />
         </FadeIn>
 
         <p className="text-caption text-sidebar-foreground/65">
@@ -104,15 +101,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <main className="flex flex-col items-center justify-center p-4 sm:p-8">
         <FadeIn className="w-full max-w-sm">
           <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-            <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-card text-primary">
-              <Shield className="size-5" strokeWidth={1.75} aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-title text-foreground">RecoverIQ</h1>
-              <p className="text-caption text-muted-foreground">
-                Debt recovery operations
-              </p>
-            </div>
+            <RecoverIQLogo
+              markClassName="size-8 text-primary"
+              textClassName="text-title text-foreground"
+            />
           </div>
 
           <Card>

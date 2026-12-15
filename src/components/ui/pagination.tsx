@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -9,8 +10,7 @@ export interface PaginationProps {
   page: number;
   pageSize: number;
   totalCount: number;
-  prevHref?: string;
-  nextHref?: string;
+  basePath?: string;
   onPageChange?: (page: number) => void;
   className?: string;
 }
@@ -22,11 +22,11 @@ export function Pagination({
   page,
   pageSize,
   totalCount,
-  prevHref,
-  nextHref,
+  basePath,
   onPageChange,
   className,
 }: PaginationProps) {
+  const searchParams = useSearchParams();
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const safePage = Math.min(Math.max(1, page), totalPages);
   const startItem = totalCount === 0 ? 0 : (safePage - 1) * pageSize + 1;
@@ -34,6 +34,16 @@ export function Pagination({
 
   const hasPrev = safePage > 1;
   const hasNext = safePage < totalPages;
+
+  const buildHref = (targetPage: number): string | undefined => {
+    if (!basePath) return undefined;
+    const sp = new URLSearchParams(searchParams.toString());
+    sp.set("page", String(targetPage));
+    return `${basePath}?${sp.toString()}`;
+  };
+
+  const prevHref = hasPrev ? buildHref(safePage - 1) : undefined;
+  const nextHref = hasNext ? buildHref(safePage + 1) : undefined;
 
   return (
     <nav
@@ -50,7 +60,7 @@ export function Pagination({
       </p>
 
       <div className="flex items-center gap-2">
-        {prevHref && hasPrev ? (
+        {prevHref ? (
           <Button variant="outline" size="default" asChild>
             <Link href={prevHref}>
               <ChevronLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -73,7 +83,7 @@ export function Pagination({
           Page {safePage} of {totalPages}
         </span>
 
-        {nextHref && hasNext ? (
+        {nextHref ? (
           <Button variant="outline" size="default" asChild>
             <Link href={nextHref}>
               <span>Next</span>
