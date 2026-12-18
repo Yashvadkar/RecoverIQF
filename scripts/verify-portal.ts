@@ -37,14 +37,6 @@ const otp = (linkId: string, c: string) =>
 const verify = (linkId: string, c: string, s: string, idle = 900) =>
   call("portal_verify_otp", { p_link_id: linkId, p_code_hash: sha(`${linkId}:${c}`), p_session_hash: s, p_idle_s: idle, p_absolute_s: 3600 });
 const resolve = async (token: string) => (await call("portal_resolve_link", { p_token_hash: sha(token) })).data as any;
-async function openSession(caseId: string) {
-  const l = await issue(caseId);
-  const c = code();
-  await otp(l.id, c);
-  const s = sess();
-  const v = await verify(l.id, c, s);
-  return { link: l, session: s, ok: v.data?.ok === true };
-}
 
 async function main() {
   const stamp = Date.now();

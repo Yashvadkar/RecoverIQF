@@ -29,7 +29,8 @@
     "simulate:payment": "tsx scripts/simulate-payment.ts",
     "verify:ops": "tsx scripts/verify-ops.ts",
     "verify:portfolio": "tsx scripts/verify-portfolio.ts",
-    "verify:portal": "tsx scripts/verify-portal.ts"
+    "verify:portal": "tsx scripts/verify-portal.ts",
+    "verify:borrower": "tsx scripts/verify-borrower.ts"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
@@ -39,6 +40,7 @@
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
     "dexie": "^4.4.7",
+    "gsap": "^3.15.1",
     "leaflet": "1.9.4",
     "lucide-react": "^1.87.0",
     "motion": "15.0.2",
@@ -69,12 +71,12 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "server-only": "^0.0.1",
-    "supabase": "^3.6.0",
+    "supabase": "^3.7.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"
   },
   "allowScripts": {
-    "supabase@3.6.0": true
+    "supabase@3.7.0": true
   }
 }

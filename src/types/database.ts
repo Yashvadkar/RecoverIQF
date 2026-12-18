@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -2148,6 +2148,48 @@ export type Database = {
           p_status: string
         }
         Returns: undefined
+      }
+      portal_cleanup: { Args: Record<PropertyKey, never>; Returns: undefined }
+      portal_contact_target: { Args: { p_link_id: string }; Returns: Json }
+      portal_end_session: {
+        Args: { p_session_hash: string }
+        Returns: undefined
+      }
+      portal_issue_link: {
+        Args: {
+          p_case_id: string
+          p_token_hash: string
+          p_ttl_seconds?: number
+        }
+        Returns: string
+      }
+      portal_messages: { Args: { p_session_hash: string }; Returns: Json }
+      portal_pay_context: { Args: { p_session_hash: string }; Returns: Json }
+      portal_payments: { Args: { p_session_hash: string }; Returns: Json }
+      portal_purge_case: { Args: { p_case_id: string }; Returns: undefined }
+      portal_rate_hit: {
+        Args: { p_key: string; p_limit: number; p_window_s: number }
+        Returns: boolean
+      }
+      portal_receipt: {
+        Args: { p_payment_id: string; p_session_hash: string }
+        Returns: Json
+      }
+      portal_request_otp: {
+        Args: { p_channel: string; p_code_hash: string; p_link_id: string }
+        Returns: Json
+      }
+      portal_resolve_link: { Args: { p_token_hash: string }; Returns: Json }
+      portal_summary: { Args: { p_session_hash: string }; Returns: Json }
+      portal_verify_otp: {
+        Args: {
+          p_absolute_s?: number
+          p_code_hash: string
+          p_idle_s?: number
+          p_link_id: string
+          p_session_hash: string
+        }
+        Returns: Json
       }
       propose_risk_weights: { Args: Record<PropertyKey, never>; Returns: Json }
       reassign_case: {

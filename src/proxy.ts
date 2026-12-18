@@ -1,11 +1,24 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PREFIXES = ["/login"];
+// Borrower pages and APIs never involve a staff session.
+const BORROWER_PREFIXES = ["/p/", "/api/borrower/"];
+const ROLE_HOME: Record<string, string> = {
+  agent: "/agent", l2_manager: "/manager", l1_manager: "/manager", executive: "/executive",
+};
+
+function redirectTo(request: NextRequest, to: string, from: NextResponse) {
+  const res = NextResponse.redirect(new URL(to, request.url));
+  from.cookies.getAll().forEach((c) => res.cookies.set(c)); // keep refreshed auth cookies
+  return res;
+}
 
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const path = request.nextUrl.pathname;
+  if (BORROWER_PREFIXES.some((p) => path.startsWith(p))) return NextResponse.next({ request });
 
+  let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -23,8 +36,7 @@ export async function proxy(request: NextRequest) {
 
   // getUser() validates the token with Supabase Auth, so don't swap it for a cookie read.
   const { data: { user } } = await supabase.auth.getUser();
-  const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path.startsWith(p));
+  const isPublic = path === "/" || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 
   if (!user && !isPublic) {
     if (path.startsWith("/api/")) {
@@ -32,16 +44,21 @@ export async function proxy(request: NextRequest) {
       if (request.headers.get("authorization")?.startsWith("Bearer ")) return response;
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     }
-    return NextResponse.redirect(new URL("/login", request.url));
+    return redirectTo(request, "/login", response);
   }
-  if (user && path === "/login") {
-    return NextResponse.redirect(new URL("/", request.url));
+
+  if (user && (path === "/" || path === "/login")) {
+    const { data: profile } = await supabase
+      .from("profiles").select("role, is_active").eq("id", user.id).maybeSingle();
+    const home = profile?.is_active ? ROLE_HOME[profile.role as string] : undefined;
+    if (home) return redirectTo(request, home, response);
+    // Signed in without a usable profile: show the page instead of looping.
   }
   return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/webhooks|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/webhooks|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|woff2?|mp4|webm|txt|xml|js|css|map|webmanifest)$).*)",
   ],
 };

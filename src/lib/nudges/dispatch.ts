@@ -1,4 +1,5 @@
 import "server-only";
+import { issuePortalUrl } from "@/lib/borrower/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ensureSystemPaymentLink } from "@/lib/payments";
 import { demoAllows } from "./demo";
@@ -30,8 +31,15 @@ export async function dispatchClaimed(limit = 25, caseIds?: string[]) {
   const out = { claimed: items.length, sent: 0, failed: 0, retried: 0, blocked: 0 };
 
   for (const it of items) {
-    const mark = (status: string, providerId?: string | null, detail?: string | null) =>
-      admin.rpc("mark_nudge", { p_id: it.id, p_status: status, p_provider_id: providerId ?? undefined, p_detail: detail ?? undefined });
+    const mark = async (status: string, providerId?: string | null, detail?: string | null) => {
+      const { error } = await admin.rpc("mark_nudge", {
+        p_id: it.id,
+        p_status: status,
+        p_provider_id: providerId ?? undefined,
+        p_detail: detail ?? undefined,
+      });
+      if (error) throw new Error(error.message);
+    };
 
     if (it.channel !== "sms" && it.channel !== "email") {
       await mark("blocked", null, "channel_unavailable");
@@ -44,28 +52,38 @@ export async function dispatchClaimed(limit = 25, caseIds?: string[]) {
       out.blocked++;
       continue;
     }
-    const link = it.link && it.link.startsWith("https://") ? it.link : null;
-    if (it.kind === "payment_link" && !link) {
+    const link = it.link?.startsWith("https://") ? it.link : null;
+    let sendLink = link;
+    if (it.kind === "payment_link") {
+      const { data: n, error: lookupError } = await admin.from("nudges").select("case_id").eq("id", it.id).maybeSingle();
+      if (lookupError) throw new Error(lookupError.message);
+      const portal = n?.case_id ? await issuePortalUrl(n.case_id) : null;
+      if (portal) sendLink = portal; // falls back to the direct payment link when the portal is not configured
+    }
+    if (it.kind === "payment_link" && !sendLink) {
       await mark("blocked", null, "link_unavailable");
       out.blocked++;
       continue;
     }
 
-    const vars = { lender: it.lender, name: it.name, account: it.account, amount: Number(it.amount), link, receipt: it.receipt };
+    const vars = { lender: it.lender, name: it.name, account: it.account, amount: Number(it.amount), link: sendLink, receipt: it.receipt };
     const lang = normaliseLang(it.language);
+    let providerId: string | null;
     try {
       const res =
         it.channel === "sms"
           ? await sendSms({ to: it.to, body: renderSms(it.kind, lang, vars) })
           : await sendEmail({ to: it.to, ...renderEmail(it.kind, lang, vars), idempotencyKey: `nudge:${it.id}` });
-      await mark("sent", res.id);
-      out.sent++;
+      providerId = res.id;
     } catch (e) {
       const err = e instanceof SendError ? e : new SendError(true, "unexpected_error");
       await mark(err.retryable ? "retry" : "failed", null, err.code);
       if (err.retryable) out.retried++;
       else out.failed++;
+      continue;
     }
+    await mark("sent", providerId);
+    out.sent++;
   }
   return out;
 }
@@ -104,16 +122,20 @@ export async function runNudgeCycle(opts: { caseIds?: string[]; limit?: number }
     const key = `link:${c.id}:${channel}:${today}`;
     if (reason) {
       // Not allowed (cap, consent, dispute...). Record it once per day so it is visible.
-      await admin.rpc("enqueue_nudge", { p_case_id: c.id, p_channel: channel, p_kind: "payment_link", p_idempotency_key: key });
+      const { error: enqueueError } = await admin.rpc("enqueue_nudge", {
+        p_case_id: c.id, p_channel: channel, p_kind: "payment_link", p_idempotency_key: key,
+      });
+      if (enqueueError) throw new Error(enqueueError.message);
       stats.blocked++;
       continue;
     }
 
     const link = await ensureSystemPaymentLink(c.id);
     if (!link) { stats.linkFailures++; continue; }
-    const { data: q } = await admin.rpc("enqueue_nudge", {
+    const { data: q, error: enqueueError } = await admin.rpc("enqueue_nudge", {
       p_case_id: c.id, p_channel: channel, p_kind: "payment_link", p_payment_id: link.paymentId, p_idempotency_key: key,
     });
+    if (enqueueError) throw new Error(enqueueError.message);
     const status = (q as unknown as { status?: string } | null)?.status;
     if (status === "queued") stats.queued++;
     else stats.blocked++;
@@ -125,13 +147,15 @@ export async function runNudgeCycle(opts: { caseIds?: string[]; limit?: number }
 
 export async function queueReceiptNudges(receiptNo: string) {
   const admin = createAdminClient();
-  const { data: pay } = await admin.from("payments").select("id, case_id").eq("receipt_no", receiptNo).maybeSingle();
+  const { data: pay, error: paymentError } = await admin.from("payments").select("id, case_id").eq("receipt_no", receiptNo).maybeSingle();
+  if (paymentError) throw new Error(paymentError.message);
   if (!pay) return;
   for (const ch of ["sms", "email"] as const) {
-    await admin.rpc("enqueue_nudge", {
+    const { error } = await admin.rpc("enqueue_nudge", {
       p_case_id: pay.case_id, p_channel: ch, p_kind: "receipt", p_payment_id: pay.id,
       p_idempotency_key: `receipt:${pay.id}:${ch}`,
     });
+    if (error) throw new Error(error.message);
   }
   await dispatchClaimed(10, [pay.case_id]);
 }
