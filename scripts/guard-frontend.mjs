@@ -6,7 +6,7 @@ const PROTECTED = [
   "tsconfig.json", "postcss.config.mjs", "eslint.config.mjs",
   "src/proxy.ts", "src/types/database.ts", "src/lib/supabase/", "src/lib/auth.ts",
   "src/lib/payments.ts", "src/lib/razorpay.ts", "src/lib/nudges/", "src/lib/speech/",
-  "src/app/api/", "src/app/actions/", "src/app/login/actions.ts", "docs/BACKEND_CONTRACT.md",
+  "src/app/api/", "src/app/actions/", "src/app/login/actions.ts","src/lib/api-auth.ts", "src/lib/portfolio/", "src/lib/borrower/", "docs/BACKEND_CONTRACT.md",
 ];
 const REVIEW = ["package.json", "package-lock.json", "components.json"];
 

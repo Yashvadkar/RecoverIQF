@@ -61,7 +61,9 @@ async function main() {
   const { data: bors } = await db.from("borrowers").select("id,state,preferred_language").limit(1000);
   const bor = new Map((bors ?? []).map((b) => [b.id, b]));
   let n = 0;
-
+  
+  const nudgeRows: Record<string, unknown>[] = [];
+  
   async function pay(caseId: string, amount: number, daysAgo: number) {
     n++;
     const link = `plink_DEMO_${n}`;
@@ -80,8 +82,19 @@ async function main() {
   for (const c of cases ?? []) {
     const b = bor.get(c.borrower_id);
     const od = Number(c.overdue_amount);
-    if (c.channel === "digital") {
-      if (rand() < 0.12) await pay(c.id, Math.round(od), Math.floor(rand() * 12));
+       if (c.channel === "digital") {
+      if (rand() < 0.12) {
+        const d = Math.floor(rand() * 12);
+        await pay(c.id, Math.round(od), d);
+        const when = new Date(Date.now() - (d + 1 + Math.floor(rand() * 4)) * 86400000).toISOString();
+        nudgeRows.push({ case_id: c.id, channel: "sms", kind: "payment_link", status: "sent", created_at: when, sent_at: when });
+      } else {
+        const r = rand();
+        const when = new Date(Date.now() - (8 + Math.floor(rand() * 20)) * 86400000).toISOString(); // older than a week: no effect on today's caps
+        if (r < 0.5) nudgeRows.push({ case_id: c.id, channel: rand() < 0.8 ? "sms" : "email", kind: "payment_link", status: "sent", created_at: when, sent_at: when });
+        else if (r < 0.62) nudgeRows.push({ case_id: c.id, channel: "sms", kind: "payment_link", status: "blocked", blocked_reason: pick(["daily_cap", "no_contact_channel", "quiet_hours"]), created_at: when });
+        else if (r < 0.68) nudgeRows.push({ case_id: c.id, channel: "sms", kind: "payment_link", status: "failed", error: "sms_provider_error", created_at: when });
+      }
       continue;
     }
     const agent = c.assigned_agent_id as string;
@@ -125,6 +138,8 @@ async function main() {
       await pay(c.id, rand() < 0.6 ? Math.round(od) : Math.round(od / 2), payDay);
     }
   }
+  
+ for (let i = 0; i < nudgeRows.length; i += 200) await db.from("nudges").insert(nudgeRows.slice(i, i + 200));
 
   console.log("sweep_promises", (await rpc("sweep_promises")).data);
   console.log("score_cases", (await rpc("score_cases")).data);

@@ -1,0 +1,10 @@
+{
+  "name": "RecoverIQ",
+  "short_name": "RecoverIQ",
+  "description": "Field and portfolio debt recovery operations platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf9f5",
+  "theme_color": "#1b5e63",
+  "orientation": "portrait-primary"
+}

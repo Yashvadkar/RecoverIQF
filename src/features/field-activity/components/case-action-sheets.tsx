@@ -12,6 +12,7 @@ import {
   FileText,
   IndianRupee,
   MapPin,
+  Mic,
   Phone,
 } from "lucide-react";
 import { collectPayment } from "@/app/actions/payments";
@@ -42,6 +43,7 @@ import { getContactAvailability } from "@/features/cases/contact-rules";
 import { useRealtimeTable } from "@/hooks/use-realtime-table";
 import { formatINR } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
+import { VoiceRecorderSheet } from "./voice-recorder-sheet";
 
 type ActiveSheet =
   | null
@@ -119,6 +121,7 @@ export function CaseActionSheets({
     amount: number;
   } | null>(null);
   const [paymentConfirmed, setPaymentConfirmed] = React.useState(false);
+  const [voiceOpen, setVoiceOpen] = React.useState(false);
 
   const contactCheck = getContactAvailability({
     status,
@@ -450,6 +453,16 @@ export function CaseActionSheets({
           size="field"
           variant="outline"
           disabled={isClosed}
+          onClick={() => setVoiceOpen(true)}
+        >
+          <Mic className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          <span>Voice note</span>
+        </Button>
+
+        <Button
+          size="field"
+          variant="outline"
+          disabled={isClosed}
           onClick={() => openSheet("promise")}
         >
           <CalendarCheck className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -759,6 +772,15 @@ export function CaseActionSheets({
           )}
         </SheetContent>
       </Sheet>
+
+      <VoiceRecorderSheet
+        open={voiceOpen}
+        onOpenChange={setVoiceOpen}
+        caseId={caseId}
+        agentId={agentId}
+        preferredLanguage={preferredLanguage}
+        onSwitchToTyped={() => openSheet("note")}
+      />
     </div>
   );
 }

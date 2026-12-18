@@ -5,7 +5,7 @@ You are building the FRONTEND of RecoverIQ, a debt-collections platform for a ha
 src/app/** (except the protected files below), src/components/**, src/features/**, src/hooks/**, src/lib/ui/**, src/lib/format.ts, src/lib/utils.ts, src/app/globals.css, src/app/layout.tsx, public/**, docs/FRONTEND_PLAN.md, docs/BACKEND_REQUESTS.md, docs/DESIGN.md (only to record decisions), package.json (dependencies only, see section 4).
 
 ## 2. PROTECTED: never create, edit, rename or delete
-supabase/, scripts/, .github/, .agents/, vercel.json, next.config.ts, tsconfig.json, postcss.config.mjs, eslint.config.mjs, src/proxy.ts, src/types/database.ts, src/lib/supabase/, src/lib/auth.ts, src/lib/payments.ts, src/lib/razorpay.ts, src/lib/nudges/, src/lib/speech/, src/app/api/, src/app/actions/, src/app/login/actions.ts, docs/BACKEND_CONTRACT.md, and every .env* file.
+supabase/, scripts/, .github/, .agents/, vercel.json, next.config.ts, tsconfig.json, postcss.config.mjs, eslint.config.mjs, src/proxy.ts, src/types/database.ts, src/lib/supabase/, src/lib/auth.ts, src/lib/payments.ts, src/lib/razorpay.ts, src/lib/nudges/, src/lib/speech/, src/app/api/, src/app/actions/, src/app/login/actions.ts, docs/BACKEND_CONTRACT.md,"src/lib/api-auth.ts", "src/lib/portfolio/", "src/lib/borrower/" and every .env* file.
 If a protected file seems to need a change, STOP. Append "I need X because Y" to docs/BACKEND_REQUESTS.md and continue with other work. The owner takes it to the backend.
 
 ## 3. Commands

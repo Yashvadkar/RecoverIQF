@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DemoDataBadge } from "@/components/ui/demo-badge";
+import { RecoverIQLogo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
@@ -66,18 +67,15 @@ export function AppShell({
       >
         <div className="flex h-14 items-center justify-between border-b border-sidebar-border px-4">
           {!collapsed ? (
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-lg font-bold tracking-tight text-sidebar-foreground">
-                RecoverIQ
-              </span>
-            </div>
+            <RecoverIQLogo
+              markClassName="text-sidebar-primary"
+              textClassName="text-sidebar-foreground"
+            />
           ) : (
-            <span
-              className="text-base font-bold text-sidebar-foreground"
-              aria-label="RecoverIQ"
-            >
-              RQ
-            </span>
+            <RecoverIQLogo
+              compact
+              markClassName="text-sidebar-primary"
+            />
           )}
           <button
             type="button"
@@ -152,7 +150,10 @@ export function AppShell({
         {/* Mobile top header with 1-tap sign-out */}
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-border bg-card px-4 md:hidden">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-lg font-bold text-foreground">RecoverIQ</span>
+            <RecoverIQLogo
+              markClassName="text-primary"
+              textClassName="text-foreground"
+            />
             {demoMode ? <DemoDataBadge /> : null}
           </div>
           <div className="flex items-center gap-1">
