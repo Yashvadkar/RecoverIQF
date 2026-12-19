@@ -4,15 +4,12 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { config } from "dotenv";
 
 config({ path: ".env.local" });
-
-// If a route ever returns HTML (a Next.js error page), say which call and what it returned.
 Response.prototype.json = async function (this: Response) {
   const t = await this.clone().text();
   try { return JSON.parse(t); } catch {
     throw new Error(`HTTP ${this.status} ${this.url} returned non-JSON: ${t.slice(0, 200).replace(/\s+/g, " ")}`);
   }
 };
-
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const service = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -66,7 +63,7 @@ async function main() {
     check("a wrong code counts an attempt", wrong.ok === false && wrong.reason === "wrong_code" && wrong.attempts_left === 4, JSON.stringify(wrong));
     const vr = await post("/api/borrower/otp/verify", { token, code: rq.demo_code });
     const setCookie = vr.headers.getSetCookie()[0] ?? "";
-    check("the right code opens a session with a hardened cookie", ((await vr.json()) as any).ok === true && /HttpOnly/i.test(setCookie) && /SameSite=strict/i.test(setCookie), setCookie.replace(/=[^;]+/, "=..."));
+    check("the right code opens a session with a hardened cookie", (await vr.json() as any).ok === true && /HttpOnly/i.test(setCookie) && /SameSite=strict/i.test(setCookie), setCookie.replace(/=[^;]+/, "=..."));
     const cookie = setCookie.split(";")[0];
 
     const me: any = await (await get("/api/borrower/me", cookie)).json();
@@ -84,6 +81,7 @@ async function main() {
     await post("/api/borrower/logout", {}, cookie);
     check("logout ends the session", (await get("/api/borrower/me", cookie)).status === 401);
 
+    // proxy rules
     const staffApi = await post("/api/portfolio/import", {}, undefined, { "Content-Type": "application/json" });
     check("staff APIs still require sign-in", staffApi.status === 401, String(staffApi.status));
     const agent = await get("/agent");
