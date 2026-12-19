@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   | string
   | number
   | boolean
@@ -1126,6 +1126,40 @@ export type Database = {
           },
         ]
       }
+      pincode_geo: {
+        Row: {
+          area: string | null
+          created_at: string
+          district: string | null
+          lat: number
+          lng: number
+          pincode: string
+          source: string
+          state: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          area?: string | null
+          created_at?: string
+          district?: string | null
+          lat: number
+          lng: number
+          pincode: string
+          source?: string
+          state?: string | null
+        }
+        Update: {
+          area?: string | null
+          created_at?: string
+          district?: string | null
+          lat?: number
+          lng?: number
+          pincode?: string
+          source?: string
+          state?: string | null
+        }
+        Relationships: []
+      }
       policy_changes: {
         Row: {
           changed_by: string | null
@@ -2212,6 +2246,7 @@ export type Database = {
         Args: { p_avg: number; p_min?: number; p_n: number }
         Returns: string
       }
+      suggest_visits: { Args: { p_limit?: number }; Returns: Json }
       sweep_promises: { Args: { p_actor?: string }; Returns: Json }
       sync_agent_batch: { Args: { p_items: Json }; Returns: Json }
       update_policy: {

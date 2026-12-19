@@ -26,11 +26,14 @@
     "guard": "node scripts/guard-frontend.mjs",
     "verify:concurrency": "tsx scripts/verify-concurrency.ts",
     "preflight": "tsx scripts/preflight.ts",
-    "simulate:payment": "tsx scripts/simulate-payment.ts",
+    "simulate:payment": "tsx scripts/stimulate-payment.ts",
     "verify:ops": "tsx scripts/verify-ops.ts",
+    "import:pincodes": "tsx scripts/import-pincodes.ts",
+    "verify:map": "tsx scripts/verify-map.ts",
     "verify:portfolio": "tsx scripts/verify-portfolio.ts",
     "verify:portal": "tsx scripts/verify-portal.ts",
     "verify:borrower": "tsx scripts/verify-borrower.ts"
+  
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
