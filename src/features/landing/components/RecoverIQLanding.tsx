@@ -247,6 +247,8 @@ export interface TealTreasuryLandingProps {
   onTransfer?: (transfer: TtlTransfer) => unknown
   /** Called with the email from the call to action. Return (or resolve to) `false`, or throw, to show an error. */
   onGetStarted?: (email: string) => unknown
+  /** Merge opening hero editorial masthead and interactive console into one unified architectural first stage. */
+  mergeHeroAndConsole?: boolean
   /** Minimum height of the page. A definite length, so it survives any host layout. */
   height?: string
   className?: string
@@ -645,12 +647,10 @@ function useSeen(ref: { current: Element | null }, margin = "0px 0px -12% 0px") 
     const el = ref.current
     if (!el || seen) return
     if (typeof IntersectionObserver === "undefined") {
-      const fallback = setTimeout(() => setSeen(true), 0)
-      return () => clearTimeout(fallback)
+      setSeen(true)
+      return
     }
-    const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) setSeen(true)
-    }, { rootMargin: margin })
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setSeen(true), { rootMargin: margin })
     io.observe(el)
     return () => io.disconnect()
   }, [ref, seen, margin])
@@ -1267,20 +1267,14 @@ function SceneSetup({ active, reduced }: { active: boolean; reduced: boolean }) 
   const [off, setOff] = React.useState([] as number[])
   React.useEffect(() => {
     if (!active) return
-    let fallback = 0
     if (reduced) {
-      fallback = window.setTimeout(() => setDone(SETUP_ITEMS.length), 0)
-      return () => window.clearTimeout(fallback)
+      setDone(SETUP_ITEMS.length)
+      return
     }
-    fallback = window.setTimeout(() => {
-      setDone(0)
-      setOff([])
-    }, 0)
+    setDone(0)
+    setOff([])
     const ts = SETUP_ITEMS.map((_, i) => setTimeout(() => setDone(i + 1), 520 + i * 560))
-    return () => {
-      window.clearTimeout(fallback)
-      ts.forEach(clearTimeout)
-    }
+    return () => ts.forEach(clearTimeout)
   }, [active, run, reduced])
   const ready = SETUP_ITEMS.filter((_, i) => i < done && !off.includes(i)).length
   return (
@@ -1333,9 +1327,7 @@ function ScenePhone({ active, operating }: { active: boolean; operating: number 
   const [days, setDays] = React.useState(5)
   const [state, setState] = React.useState("idle" as "idle" | "sending" | "sent")
   React.useEffect(() => {
-    if (active) return
-    const timeout = setTimeout(() => setSheet(false), 0)
-    return () => clearTimeout(timeout)
+    if (!active) setSheet(false)
   }, [active])
   const send = () => {
     setState("sending")
@@ -1480,9 +1472,7 @@ const Coverage = React.memo(function Coverage({ title, limit, perBank, items, re
   const [deposit, setDeposit] = React.useState(clamp(40e6, min, max))
   const [latched, setLatched] = React.useState(false)
   React.useEffect(() => {
-    if (!stationActive) return
-    const timeout = setTimeout(() => setLatched(true), 0)
-    return () => clearTimeout(timeout)
+    if (stationActive) setLatched(true)
   }, [stationActive])
   const ref = React.useRef(null as HTMLDivElement | null)
   const seen = useSeen(ref)
@@ -1563,7 +1553,7 @@ const Coverage = React.memo(function Coverage({ title, limit, perBank, items, re
 
 /* ------------------------------------------------------------------ pricing */
 
-function Pricing({ p, reduced }: { p: NonNullable<TealTreasuryLandingProps["pricing"]>; reduced: boolean; stationActive?: boolean }) {
+function Pricing({ p, reduced, stationActive }: { p: NonNullable<TealTreasuryLandingProps["pricing"]>; reduced: boolean; stationActive?: boolean }) {
   const [addon, setAddon] = React.useState(false)
   const [n, setN] = React.useState(6)
   const annual = p.annual === undefined ? 5000 : p.annual
@@ -1645,7 +1635,7 @@ function Pricing({ p, reduced }: { p: NonNullable<TealTreasuryLandingProps["pric
 
 /* ------------------------------------------------------------------ faq */
 
-function Faq({ f }: { f: NonNullable<TealTreasuryLandingProps["faq"]>; stationActive?: boolean }) {
+function Faq({ f, stationActive }: { f: NonNullable<TealTreasuryLandingProps["faq"]>; stationActive?: boolean }) {
   const items = f.items ?? DEFAULT_FAQ
   const contact = f.contact ?? "team.aether@recoveriq.in"
   return (
@@ -1686,7 +1676,7 @@ function Faq({ f }: { f: NonNullable<TealTreasuryLandingProps["faq"]>; stationAc
 
 /* ------------------------------------------------------------------ cta */
 
-function Cta({ c, brand, onGetStarted, openSignal, reduced, go }: { c: NonNullable<TealTreasuryLandingProps["cta"]>; brand: string; onGetStarted?: (email: string) => unknown; openSignal: number; reduced: boolean; go: (href?: string) => (e: React.MouseEvent) => void; stationActive?: boolean }) {
+function Cta({ c, brand, onGetStarted, openSignal, reduced, go, stationActive }: { c: NonNullable<TealTreasuryLandingProps["cta"]>; brand: string; onGetStarted?: (email: string) => unknown; openSignal: number; reduced: boolean; go: (href?: string) => (e: React.MouseEvent) => void; stationActive?: boolean }) {
   const ctaUid = React.useId()
   const [open, setOpen] = React.useState(false)
   const [email, setEmail] = React.useState("")
@@ -1695,12 +1685,9 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go }: { c: NonNullab
   const cardRef = React.useRef(null as HTMLDivElement | null)
   React.useEffect(() => {
     if (!openSignal) return
-    const openTimeout = setTimeout(() => setOpen(true), 0)
+    setOpen(true)
     const t = setTimeout(() => inputRef.current?.focus({ preventScroll: true }), reduced ? 0 : 650)
-    return () => {
-      clearTimeout(openTimeout)
-      clearTimeout(t)
-    }
+    return () => clearTimeout(t)
   }, [openSignal, reduced])
   React.useEffect(() => {
     const card = cardRef.current
@@ -1803,7 +1790,7 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go }: { c: NonNullab
                 </p>
               ) : state === "error" ? (
                 <p className="ttl-err" role="alert">
-                  That didn&apos;t go through. Try again in a moment.
+                  That didn't go through. Try again in a moment.
                 </p>
               ) : null}
             </div>
@@ -1935,6 +1922,7 @@ export default function TealTreasuryLanding({
   palette,
   onTransfer,
   onGetStarted,
+  mergeHeroAndConsole = false,
   height = "100svh",
   className,
 }: TealTreasuryLandingProps) {
@@ -1966,15 +1954,11 @@ export default function TealTreasuryLanding({
   const [briefModal, setBriefModal] = React.useState<TtlBriefModal | null>(null)
   const briefDialogRef = React.useRef(null as HTMLDialogElement | null)
   const activeStationRef = React.useRef("hero-entry")
+  activeStationRef.current = activeStation
   const [ctaSignal, setCtaSignal] = React.useState(0)
   const accountsRef = React.useRef(accounts)
+  accountsRef.current = accounts
   const alive = React.useRef(true)
-  React.useEffect(() => {
-    activeStationRef.current = activeStation
-  }, [activeStation])
-  React.useEffect(() => {
-    accountsRef.current = accounts
-  }, [accounts])
   React.useEffect(() => {
     alive.current = true
     return () => {
@@ -2032,8 +2016,7 @@ export default function TealTreasuryLanding({
     setBriefModal(null)
   }, [])
 
-  const chart = pal.chart
-  const colors = React.useMemo(() => [...chart], [chart])
+  const colors = React.useMemo(() => [...pal.chart], [pal.chart[0], pal.chart[1], pal.chart[2]])
   const h = hero ?? null
   const heroTitle = h?.title ?? "*Treasury*—centralized\ncapital management"
   const featItems = (features?.items ?? DEFAULT_FEATURES).slice(0, 3)
@@ -2041,8 +2024,8 @@ export default function TealTreasuryLanding({
   const resItems = resources?.items ?? DEFAULT_RESOURCES
 
   const mountedStations = React.useMemo(() => {
-    const enabled = new Set<string>(["console-stage", "architecture-previews"])
-    if (h) enabled.add("hero-entry")
+    const enabled = new Set<string>(mergeHeroAndConsole ? ["architecture-previews"] : ["console-stage", "architecture-previews"])
+    if (h || mergeHeroAndConsole) enabled.add("hero-entry")
     if (benefits) enabled.add("benefits")
     if (features && featItems.length) enabled.add("pillars")
     if (coverage) enabled.add("coverage")
@@ -2064,9 +2047,10 @@ export default function TealTreasuryLanding({
       if (!root) return
       const id = href.slice(1)
       if (corridorActive && corridorCtrlRef.current) {
-        if (corridorCtrlRef.current.scrollToStation(id, reduced ? "auto" : "smooth")) {
+        const rawTargetKey = resolveStationKey(id)
+        const targetKey = mergeHeroAndConsole && rawTargetKey === "console-stage" ? "hero-entry" : rawTargetKey
+        if (corridorCtrlRef.current.scrollToStation(targetKey, reduced ? "auto" : "smooth")) {
           e.preventDefault()
-          const targetKey = resolveStationKey(id)
           if (targetKey === "cta") setCtaSignal((s) => s + 1)
           return
         }
@@ -2082,15 +2066,16 @@ export default function TealTreasuryLanding({
 
   const handleStationSelect = React.useCallback(
     (stationId: string) => {
+      const targetId = mergeHeroAndConsole && stationId === "console-stage" ? "hero-entry" : stationId
       const behavior: ScrollBehavior = reduced ? "auto" : "smooth"
-      if (corridorCtrlRef.current?.scrollToStation(stationId, behavior)) {
-        if (stationId === "cta") setCtaSignal((s) => s + 1)
+      if (corridorCtrlRef.current?.scrollToStation(targetId, behavior)) {
+        if (targetId === "cta") setCtaSignal((s) => s + 1)
         return
       }
-      const el = rootRef.current?.querySelector(`[data-station="${stationId}"]`) as HTMLElement | null
+      const el = rootRef.current?.querySelector(`[data-station="${targetId}"]`) as HTMLElement | null
       el?.scrollIntoView({ behavior, block: "start" })
     },
-    [reduced],
+    [reduced, mergeHeroAndConsole],
   )
 
   const handleStationFocusIn = React.useCallback(
@@ -2278,7 +2263,14 @@ export default function TealTreasuryLanding({
   } as React.CSSProperties
 
   return (
-    <div ref={rootRef} className={"ttl-root" + (className ? " " + className : "")} style={style} data-sec="top" data-corridor={corridorActive ? "on" : undefined}>
+    <div
+      ref={rootRef}
+      className={"ttl-root" + (className ? " " + className : "")}
+      style={style}
+      data-sec="top"
+      data-corridor={corridorActive ? "on" : undefined}
+      data-merged-hero={mergeHeroAndConsole ? "true" : undefined}
+    >
       <LandingStyles />
       <a href="#main-content" className="ttl-skip">Skip to main content</a>
       <span ref={sentinelRef} className="ttl-sentinel" aria-hidden="true" />
@@ -2289,69 +2281,136 @@ export default function TealTreasuryLanding({
           <div ref={viewportRef} className="ttl-corridor-viewport">
             <div ref={gridRef} className="ttl-corridor-grid" aria-hidden="true" />
             <div ref={stageRef} className="ttl-corridor-stage" onFocusCapture={handleStationFocusIn}>
-              {/* 01 hero entry */}
-              {h ? (
-                <section className="ttl-hero ttl-corridor-station" data-sec="dashboard" data-station="hero-entry">
-                  <span className="ttl-hero-glow" aria-hidden="true" />
-                  <span className="ttl-hero-grid" aria-hidden="true" />
-                  <div className="ttl-station-inner ttl-hero-inner">
-                    <div className="ttl-wrap ttl-hero-head">
-                      <h1 className="ttl-h1">
-                        {markedWords(heroTitle).map((w, i, all) => (
-                          <React.Fragment key={i}>
-                            <span className="ttl-mask">
-                              <span className="ttl-hero-word">
-                                <span className={w.mark ? "ttl-gold" : undefined}>{w.word}</span>
-                                {w.tail}
-                              </span>
-                            </span>
-                            {w.br ? <br /> : w.glue || i === all.length - 1 ? null : " "}
-                          </React.Fragment>
-                        ))}
-                      </h1>
-                      {h.text !== "" ? <p className="ttl-hero-text ttl-hero-fade">{h.text ?? "Open, operate and report on every fund account from one live dashboard: operating cash, money market funds and FDIC-swept vaults."}</p> : null}
-                      <div className="ttl-hero-ctas ttl-hero-fade">
-                        <a className="ttl-btn ttl-btn-lilac" href={(h.secondary ?? { href: "#faq" }).href ?? "#"} onClick={go((h.secondary ?? { href: "#faq" }).href)}>
-                          {(h.secondary ?? { label: "Contact sales" }).label}
-                        </a>
-                        <a className="ttl-btn ttl-btn-dark" href={(h.primary ?? { href: "#get-started" }).href ?? "#"} onClick={go((h.primary ?? { href: "#get-started" }).href)}>
-                          {(h.primary ?? { label: "Get started" }).label}
-                        </a>
+              {/* 01 hero entry (or unified editorial + console stage when mergeHeroAndConsole=true) */}
+              {mergeHeroAndConsole ? (
+                <section className="ttl-hero ttl-hero--merged ttl-corridor-station" data-sec="dashboard" data-station="hero-entry">
+                  <div className="ttl-station-inner ttl-hero-inner ttl-hero-inner--merged">
+                    <div className="ttl-wrap ttl-merged-stage">
+                      <header className="ttl-merged-masthead">
+                        <div className="ttl-merged-copy">
+                          <div className="ttl-merged-kicker ttl-hero-fade">
+                            <span className="ttl-merged-dot" aria-hidden="true" />
+                            <span>08:00–19:00 IST Policy Window</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{fund}</span>
+                          </div>
+                          <h1 className="ttl-h1 ttl-h1--merged">
+                            {markedWords(heroTitle).map((w, i, all) => (
+                              <React.Fragment key={i}>
+                                <span className="ttl-mask">
+                                  <span className="ttl-hero-word">
+                                    <span className={w.mark ? "ttl-gold" : undefined}>{w.word}</span>
+                                    {w.tail}
+                                  </span>
+                                </span>
+                                {w.br ? " " : w.glue || i === all.length - 1 ? null : " "}
+                              </React.Fragment>
+                            ))}
+                          </h1>
+                          {h?.text !== "" ? (
+                            <p className="ttl-hero-text ttl-hero-text--merged ttl-hero-fade">
+                              {h?.text ?? "Deduplicates intake, scores risk with explainable factors, and unites agents, paylinks, and audit logs."}
+                            </p>
+                          ) : null}
+                        </div>
+
+                        <div className="ttl-merged-actions ttl-hero-fade">
+                          <a className="ttl-btn ttl-btn-sm ttl-btn-lilac" href={(h?.secondary ?? { href: "#architecture-previews" }).href ?? "#"} onClick={go((h?.secondary ?? { href: "#architecture-previews" }).href)}>
+                            {(h?.secondary ?? { label: "Interactive Demo" }).label}
+                          </a>
+                          <a className="ttl-btn ttl-btn-sm ttl-btn-dark" href={(h?.primary ?? { href: "#get-started" }).href ?? "#"} onClick={go((h?.primary ?? { href: "#get-started" }).href)}>
+                            {(h?.primary ?? { label: "Request pilot" }).label}
+                          </a>
+                          <button type="button" className="ttl-walk-cue ttl-walk-cue--inline" onClick={() => handleStationSelect("benefits")}>
+                            <span>Walk corridor</span>
+                            <Icon d={I.down} size={13} />
+                          </button>
+                        </div>
+                      </header>
+
+                      <div className="ttl-merged-console-wrap ttl-hero-fade">
+                        <h2 className="visually-hidden">Interactive Recovery Console</h2>
+                        <div className="ttl-device ttl-device--merged">
+                          <div className="ttl-device-bezel ttl-device-bezel--merged">
+                            <MemoDashboard brand={brand} fund={fund} portalUrl={portalUrl} accounts={accounts} activity={activity} colors={colors} reduced={reduced} onConfirm={confirmTransfer} />
+                          </div>
+                        </div>
+                        <div className="ttl-merged-status" aria-live="polite">
+                          <span>Interactive preview · Click channels, ranges, or Reallocate inside console</span>
+                          <span className="ttl-merged-event">
+                            Latest: <b>{formatMoney(last.amount)}</b> {last.from} → {last.to}
+                          </span>
+                        </div>
                       </div>
-                      <button type="button" className="ttl-walk-cue ttl-hero-fade" onClick={() => handleStationSelect("console-stage")}>
-                        <span>Scroll to walk inside</span>
-                        <Icon d={I.down} size={14} />
-                      </button>
                     </div>
                   </div>
                 </section>
-              ) : null}
+              ) : (
+                <>
+                  {h ? (
+                    <section className="ttl-hero ttl-corridor-station" data-sec="dashboard" data-station="hero-entry">
+                      <span className="ttl-hero-glow" aria-hidden="true" />
+                      <span className="ttl-hero-grid" aria-hidden="true" />
+                      <div className="ttl-station-inner ttl-hero-inner">
+                        <div className="ttl-wrap ttl-hero-head">
+                          <h1 className="ttl-h1">
+                            {markedWords(heroTitle).map((w, i, all) => (
+                              <React.Fragment key={i}>
+                                <span className="ttl-mask">
+                                  <span className="ttl-hero-word">
+                                    <span className={w.mark ? "ttl-gold" : undefined}>{w.word}</span>
+                                    {w.tail}
+                                  </span>
+                                </span>
+                                {w.br ? <br /> : w.glue || i === all.length - 1 ? null : " "}
+                              </React.Fragment>
+                            ))}
+                          </h1>
+                          {h.text !== "" ? <p className="ttl-hero-text ttl-hero-fade">{h.text ?? "Open, operate and report on every fund account from one live dashboard: operating cash, money market funds and FDIC-swept vaults."}</p> : null}
+                          <div className="ttl-hero-ctas ttl-hero-fade">
+                            <a className="ttl-btn ttl-btn-lilac" href={(h.secondary ?? { href: "#faq" }).href ?? "#"} onClick={go((h.secondary ?? { href: "#faq" }).href)}>
+                              {(h.secondary ?? { label: "Contact sales" }).label}
+                            </a>
+                            <a className="ttl-btn ttl-btn-dark" href={(h.primary ?? { href: "#get-started" }).href ?? "#"} onClick={go((h.primary ?? { href: "#get-started" }).href)}>
+                              {(h.primary ?? { label: "Get started" }).label}
+                            </a>
+                          </div>
+                          <button type="button" className="ttl-walk-cue ttl-hero-fade" onClick={() => handleStationSelect("console-stage")}>
+                            <span>Scroll to walk inside</span>
+                            <Icon d={I.down} size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    </section>
+                  ) : null}
 
-              {/* 02 interactive recovery console */}
-              <section className="ttl-sec ttl-console-sec ttl-corridor-station" data-sec="console" data-station="console-stage">
-                <div className="ttl-station-inner">
-                  <div className="ttl-device-wrap">
-                    <h2 className="visually-hidden">Interactive Recovery Console</h2>
-                    <div className="ttl-device">
-                      <div className="ttl-device-bezel">
-                        <MemoDashboard brand={brand} fund={fund} portalUrl={portalUrl} accounts={accounts} activity={activity} colors={colors} reduced={reduced} onConfirm={confirmTransfer} />
-                      </div>
-                    </div>
-                    <div className="ttl-floats" aria-live="polite">
-                      <div className="ttl-float">
-                        <div className="ttl-float-in">
-                          <FlowCard title="Case reallocation" amount={last.amount} from={last.from} to={last.to} flash={last.n} />
+                  {/* 02 interactive recovery console */}
+                  <section className="ttl-sec ttl-console-sec ttl-corridor-station" data-sec="console" data-station="console-stage">
+                    <div className="ttl-station-inner">
+                      <div className="ttl-device-wrap">
+                        <h2 className="visually-hidden">Interactive Recovery Console</h2>
+                        <div className="ttl-device">
+                          <div className="ttl-device-bezel">
+                            <MemoDashboard brand={brand} fund={fund} portalUrl={portalUrl} accounts={accounts} activity={activity} colors={colors} reduced={reduced} onConfirm={confirmTransfer} />
+                          </div>
+                        </div>
+                        <div className="ttl-floats" aria-live="polite">
+                          <div className="ttl-float">
+                            <div className="ttl-float-in">
+                              <FlowCard title="Case reallocation" amount={last.amount} from={last.from} to={last.to} flash={last.n} />
+                            </div>
+                          </div>
+                          <div className="ttl-float ttl-float-2">
+                            <div className="ttl-float-in">
+                              <FlowCard title="Webhook settlement" amount={1850000} note="via SMS & Email PayLink" from="Digital Self-Cure" to="Receipt RIQ-001" />
+                            </div>
+                          </div>
                         </div>
                       </div>
-                      <div className="ttl-float ttl-float-2">
-                        <div className="ttl-float-in">
-                          <FlowCard title="Webhook settlement" amount={1850000} note="via SMS & Email PayLink" from="Digital Self-Cure" to="Receipt RIQ-001" />
-                        </div>
-                      </div>
                     </div>
-                  </div>
-                </div>
-              </section>
+                  </section>
+                </>
+              )}
 
               {/* 03 benefits */}
               {benefits ? (
@@ -2715,9 +2774,7 @@ function StatTile({ s, reduced, active }: { s: TtlStat; reduced: boolean; active
   const seen = useSeen(ref)
   const [latched, setLatched] = React.useState(false)
   React.useEffect(() => {
-    if (!active) return
-    const timeout = setTimeout(() => setLatched(true), 0)
-    return () => clearTimeout(timeout)
+    if (active) setLatched(true)
   }, [active])
   const triggered = active !== undefined ? latched : seen
   const [v] = useTween([triggered ? s.value : 0], reduced, 1600)
@@ -3465,6 +3522,45 @@ dialog.ttl-brief-dialog::backdrop{background:rgba(12,47,53,.48);backdrop-filter:
 .ttl-flow-arrow path:first-child,.ttl-live i,.ttl-label::before,.ttl-view,.ttl-recent-row,.ttl-ledger li,.ttl-done-ic,.ttl-route-line path,.ttl-flow{animation:none}
 .ttl-btn,.ttl-acc,.ttl-stage-layer,.ttl-feat,.ttl-prod-panel,.ttl-sheet,.ttl-rail-btn i,.ttl-rail-tip{transition:none}
 .ttl-bigmark span{transform:none!important}
+}
+
+/* Unified merged opening stage (preview only when data-merged-hero="true") */
+.ttl-corridor-station.ttl-hero--merged{padding:14px 68px 14px 24px!important;align-items:flex-start!important}
+.ttl-merged-stage{max-width:1120px!important;display:grid;gap:10px;container:merged-hero / inline-size}
+.ttl-merged-masthead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;padding-bottom:4px}
+.ttl-merged-copy{display:grid;gap:4px;justify-items:start;text-align:left;min-width:0}
+.ttl-merged-kicker{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--ttl-muted);font-variant-numeric:tabular-nums}
+.ttl-merged-dot{width:6px;height:6px;border-radius:50%;background:var(--ttl-good)}
+.ttl-h1--merged{font-size:clamp(1.35rem,.98rem + 1.15vw,1.88rem)!important;line-height:1.1!important;letter-spacing:-.035em!important;font-weight:400!important;text-align:left!important;text-wrap:balance;max-inline-size:38ch}
+.ttl-hero-text--merged{margin-top:0!important;max-width:68ch!important;font-size:.875rem!important;line-height:1.38!important;text-wrap:pretty;text-align:left}
+.ttl-merged-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;padding-bottom:2px}
+.ttl-walk-cue--inline{margin-top:0!important;height:36px}
+.ttl-merged-console-wrap{position:relative;display:grid;gap:8px;min-width:0}
+.ttl-device-bezel--merged{border-radius:20px;padding:8px;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 38px 76px -34px rgba(16,41,45,.46),0 18px 34px -24px rgba(16,41,45,.3)}
+.ttl-root[data-merged-hero="true"] .ttl-dash{height:clamp(490px,calc(100dvh - 245px),580px)}
+.ttl-root[data-merged-hero="true"] .ttl-side{padding:14px 10px}
+.ttl-root[data-merged-hero="true"] .ttl-side-brand{padding:2px 8px 10px}
+.ttl-root[data-merged-hero="true"] .ttl-main{padding:14px 22px}
+.ttl-root[data-merged-hero="true"] .ttl-crumbs{padding-bottom:8px}
+.ttl-root[data-merged-hero="true"] .ttl-view{padding-top:10px}
+.ttl-root[data-merged-hero="true"] .ttl-ov-head .ttl-k{margin-top:5px}
+.ttl-root[data-merged-hero="true"] .ttl-accs{margin-top:10px}
+.ttl-root[data-merged-hero="true"] .ttl-acc{padding:9px 11px}
+.ttl-root[data-merged-hero="true"] .ttl-recent{margin-top:9px}
+.ttl-root[data-merged-hero="true"] .ttl-recent-row{padding:5px 0}
+.ttl-root[data-merged-hero="true"] .ttl-break{padding-top:8px}
+.ttl-root[data-merged-hero="true"] .ttl-break-head{margin-bottom:6px}
+.ttl-root[data-merged-hero="true"] .ttl-legend{margin-top:5px}
+.ttl-merged-status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:0 6px;font-size:12px;color:var(--ttl-muted)}
+.ttl-merged-event b{color:var(--ttl-ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+@media (max-width:1020px){
+  .ttl-merged-masthead{grid-template-columns:1fr;align-items:start;gap:10px}
+  .ttl-merged-actions{justify-content:flex-start}
+}
+@media (max-width:899px){
+  .ttl-corridor-station.ttl-hero--merged{padding:24px 0 36px!important}
+  .ttl-root[data-merged-hero="true"] .ttl-dash{height:auto}
 }
 `
 
