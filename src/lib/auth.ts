@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
@@ -14,13 +15,17 @@ export const HOME_BY_ROLE: Record<Role, string> = {
 };
 
 export const getProfile = cache(async () => {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
+  const [supabase, headerStore] = await Promise.all([createClient(), headers()]);
+  let userId = headerStore.get("x-recoveriq-uid");
+  if (!userId) {
+    const { data: { user } } = await supabase.auth.getUser();
+    userId = user?.id ?? null;
+  }
+  if (!userId) return null;
   const { data } = await supabase
     .from("profiles")
     .select("id, full_name, role, branch_id, region_id, is_active")
-    .eq("id", user.id)
+    .eq("id", userId)
     .maybeSingle();
   return data && data.is_active ? data : null;
 });

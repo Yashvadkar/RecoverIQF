@@ -583,9 +583,8 @@ function resolvePalette(p?: TtlPaletteName | TtlPaletteInput): TtlPalette {
 const useIso = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect
 
 function useReduced() {
-  const [reduced, setReduced] = React.useState(() =>
-    typeof window !== "undefined" ? Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) : false,
-  )
+  // Always start false so SSR and initial client hydration match before syncing media query.
+  const [reduced, setReduced] = React.useState(false)
   React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
     const on = () => setReduced(mq.matches)
@@ -597,9 +596,8 @@ function useReduced() {
 }
 
 function useWide() {
-  const [wide, setWide] = React.useState(() =>
-    typeof window !== "undefined" ? Boolean(window.matchMedia?.("(min-width: 900px)").matches) : false,
-  )
+  // Always start false so SSR and initial client hydration match before activating desktop corridor.
+  const [wide, setWide] = React.useState(false)
   React.useEffect(() => {
     const mq = window.matchMedia("(min-width: 900px)")
     const on = () => setWide(mq.matches)
@@ -1811,7 +1809,18 @@ function Dial() {
           const a = (i / ticks.length) * Math.PI * 2
           const long = i % 6 === 0
           const r1 = long ? 128 : 136
-          return <line key={i} x1={160 + Math.cos(a) * r1} y1={160 + Math.sin(a) * r1} x2={160 + Math.cos(a) * 146} y2={160 + Math.sin(a) * 146} stroke="var(--ttl-deep-ink)" strokeOpacity={long ? 0.7 : 0.3} strokeWidth={long ? 1.6 : 1} />
+          return (
+            <line
+              key={i}
+              x1={(160 + Math.cos(a) * r1).toFixed(2)}
+              y1={(160 + Math.sin(a) * r1).toFixed(2)}
+              x2={(160 + Math.cos(a) * 146).toFixed(2)}
+              y2={(160 + Math.sin(a) * 146).toFixed(2)}
+              stroke="var(--ttl-deep-ink)"
+              strokeOpacity={long ? 0.7 : 0.3}
+              strokeWidth={long ? 1.6 : 1}
+            />
+          )
         })}
       </g>
       <g className="ttl-dial-ring">

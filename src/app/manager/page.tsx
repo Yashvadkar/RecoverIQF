@@ -32,24 +32,23 @@ interface ManagerPageProps {
 }
 
 export default async function ManagerPage({ searchParams }: ManagerPageProps) {
-  const [profile, params, demoMode] = await Promise.all([
-    requireRole("l1_manager", "l2_manager"),
-    searchParams,
-    getDemoModeFlag(),
-  ]);
-
+  const params = await searchParams;
   const dpdBucket = getSingleParam(params, "dpd_bucket");
   const nextAction = getSingleParam(params, "next_action");
   const status = getSingleParam(params, "status");
   const rawPage = getSingleParam(params, "page");
 
-  const { kpis, rows, totalCount, page, pageSize, agents } =
-    await getManagerPortfolio({
-      dpd_bucket: dpdBucket,
-      next_action: nextAction,
-      status,
-      page: rawPage ? Number.parseInt(rawPage, 10) : 1,
-    });
+  const [profile, demoMode, { kpis, rows, totalCount, page, pageSize, agents }] =
+    await Promise.all([
+      requireRole("l1_manager", "l2_manager"),
+      getDemoModeFlag(),
+      getManagerPortfolio({
+        dpd_bucket: dpdBucket,
+        next_action: nextAction,
+        status,
+        page: rawPage ? Number.parseInt(rawPage, 10) : 1,
+      }),
+    ]);
 
   const roleLabel =
     profile.role === "l2_manager" ? "L2 Manager" : "L1 Manager";

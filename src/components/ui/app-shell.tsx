@@ -37,6 +37,35 @@ function isNavItemActive(pathname: string, item: NavItem): boolean {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
+const SIDEBAR_STORAGE_KEY = "recoveriq-sidebar-collapsed";
+const SIDEBAR_CHANGE_EVENT = "recoveriq-sidebar-change";
+
+function subscribeSidebar(onStoreChange: () => void) {
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === SIDEBAR_STORAGE_KEY) {
+      onStoreChange();
+    }
+  };
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(SIDEBAR_CHANGE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(SIDEBAR_CHANGE_EVENT, onStoreChange);
+  };
+}
+
+function getSidebarSnapshot(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function getSidebarServerSnapshot(): boolean {
+  return false;
+}
+
 /**
  * Responsive shell:
  * - Desktop: collapsible 240px deep-teal left sidebar with user menu and sign-out at the bottom.
@@ -53,7 +82,21 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = React.useState(false);
+  const collapsed = React.useSyncExternalStore(
+    subscribeSidebar,
+    getSidebarSnapshot,
+    getSidebarServerSnapshot
+  );
+
+  const toggleSidebar = React.useCallback(() => {
+    const next = !getSidebarSnapshot();
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+    } catch {
+      // Ignore storage write errors
+    }
+    window.dispatchEvent(new Event(SIDEBAR_CHANGE_EVENT));
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
@@ -61,32 +104,38 @@ export function AppShell({
       <aside
         aria-label="Primary navigation"
         className={cn(
-          "hidden md:flex md:flex-col md:border-r md:border-sidebar-border md:bg-sidebar md:text-sidebar-foreground transition-[width] duration-150",
+          "hidden md:flex md:flex-col md:border-r md:border-sidebar-border md:bg-sidebar md:text-sidebar-foreground transition-[width] duration-150 motion-reduce:transition-none",
           collapsed ? "md:w-18" : "md:w-60"
         )}
       >
-        <div className="flex h-14 items-center justify-between border-b border-sidebar-border px-4">
-          {!collapsed ? (
-            <RecoverIQLogo
-              markClassName="text-sidebar-primary"
-              textClassName="text-sidebar-foreground"
-            />
-          ) : (
-            <RecoverIQLogo
-              compact
-              markClassName="text-sidebar-primary"
-            />
-          )}
+        <div className="border-b border-sidebar-border p-1.5">
           <button
             type="button"
-            onClick={() => setCollapsed((prev) => !prev)}
+            onClick={toggleSidebar}
+            aria-expanded={!collapsed}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="inline-flex size-10 items-center justify-center rounded-lg text-sidebar-foreground/80 transition-colors duration-150 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            data-testid="sidebar-toggle"
+            className={cn(
+              "flex h-11 w-full cursor-pointer items-center rounded-lg text-left text-sidebar-foreground/80 transition-colors duration-150 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring",
+              collapsed ? "justify-center gap-0.5 px-1" : "justify-between px-2"
+            )}
           >
-            {collapsed ? (
-              <ChevronRight className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            {!collapsed ? (
+              <RecoverIQLogo
+                markClassName="text-sidebar-primary"
+                textClassName="text-sidebar-foreground"
+              />
             ) : (
-              <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden="true" />
+              <RecoverIQLogo
+                compact
+                markClassName="text-sidebar-primary"
+              />
+            )}
+            {collapsed ? (
+              <ChevronRight className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <ChevronLeft className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             )}
           </button>
         </div>

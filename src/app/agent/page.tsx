@@ -16,23 +16,23 @@ interface AgentPageProps {
 }
 
 export default async function AgentPage({ searchParams }: AgentPageProps) {
-  const [profile, params, demoMode] = await Promise.all([
-    requireRole("agent"),
-    searchParams,
-    getDemoModeFlag(),
-  ]);
-
+  const params = await searchParams;
   const dpdBucket = getSingleParam(params, "dpd_bucket");
   const nextAction = getSingleParam(params, "next_action");
   const status = getSingleParam(params, "status");
   const rawPage = getSingleParam(params, "page");
 
-  const { rows, totalCount, page, pageSize } = await getAgentWorklist({
-    dpd_bucket: dpdBucket,
-    next_action: nextAction,
-    status,
-    page: rawPage ? Number.parseInt(rawPage, 10) : 1,
-  });
+  const [profile, demoMode, { rows, totalCount, page, pageSize }] =
+    await Promise.all([
+      requireRole("agent"),
+      getDemoModeFlag(),
+      getAgentWorklist({
+        dpd_bucket: dpdBucket,
+        next_action: nextAction,
+        status,
+        page: rawPage ? Number.parseInt(rawPage, 10) : 1,
+      }),
+    ]);
 
   const hasFilters = Boolean(dpdBucket || nextAction || status);
 
