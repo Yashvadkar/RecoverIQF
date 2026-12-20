@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import {
   Bar,
   BarChart,
@@ -16,6 +17,9 @@ import type {
   DashboardAgeingRow,
 } from "@/features/executive/queries";
 import { formatDateIST, formatINR } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+type AgeingMetric = "amount" | "count";
 
 export function OverviewCharts({
   ageing,
@@ -24,11 +28,47 @@ export function OverviewCharts({
   ageing: DashboardAgeingRow[];
   collections: CollectionsByDayRow[];
 }) {
+  const [ageingMetric, setAgeingMetric] = React.useState<AgeingMetric>("amount");
+
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
           <CardTitle>Ageing by DPD bucket</CardTitle>
+          <div
+            role="group"
+            aria-label="Ageing chart metric"
+            className="inline-flex rounded-lg border border-border bg-muted/50 p-0.5"
+          >
+            <button
+              type="button"
+              onClick={() => setAgeingMetric("amount")}
+              aria-pressed={ageingMetric === "amount"}
+              data-testid="ageing-toggle-amount"
+              className={cn(
+                "rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
+                ageingMetric === "amount"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Amount
+            </button>
+            <button
+              type="button"
+              onClick={() => setAgeingMetric("count")}
+              aria-pressed={ageingMetric === "count"}
+              data-testid="ageing-toggle-count"
+              className={cn(
+                "rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
+                ageingMetric === "count"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Count
+            </button>
+          </div>
         </CardHeader>
         <CardContent>
           {ageing.length === 0 ? (
@@ -41,14 +81,22 @@ export function OverviewCharts({
                   <XAxis dataKey="dpd_bucket" tick={{ fontSize: 12 }} />
                   <YAxis
                     tick={{ fontSize: 12 }}
-                    tickFormatter={(v) => formatINR(Number(v))}
+                    tickFormatter={(v) =>
+                      ageingMetric === "amount"
+                        ? formatINR(Number(v))
+                        : String(Math.round(Number(v)))
+                    }
                   />
                   <Tooltip
-                    formatter={(value) => formatINR(Number(value ?? 0))}
+                    formatter={(value) =>
+                      ageingMetric === "amount"
+                        ? formatINR(Number(value ?? 0))
+                        : `${Number(value ?? 0)} cases`
+                    }
                   />
                   <Bar
-                    dataKey="amount_remaining"
-                    name="Remaining"
+                    dataKey={ageingMetric === "amount" ? "amount_remaining" : "open_cases"}
+                    name={ageingMetric === "amount" ? "Remaining" : "Open cases"}
                     fill="var(--chart-1)"
                     radius={[6, 6, 0, 0]}
                   />

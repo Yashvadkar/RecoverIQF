@@ -66,6 +66,30 @@ function getSidebarServerSnapshot(): boolean {
   return false;
 }
 
+const IST_CLOCK_FORMATTER = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+function getIstWindowSnapshot(): string {
+  const now = new Date();
+  const formatted = IST_CLOCK_FORMATTER.format(now);
+  const hour = Number.parseInt(formatted.slice(0, 2), 10);
+  const open = hour >= 8 && hour < 19;
+  return `${open ? "open" : "closed"}|${formatted}`;
+}
+
+function getIstWindowServerSnapshot(): string {
+  return "";
+}
+
+function subscribeIstClock(onStoreChange: () => void) {
+  const id = window.setInterval(onStoreChange, 30_000);
+  return () => window.clearInterval(id);
+}
+
 /**
  * Responsive shell:
  * - Desktop: collapsible 240px deep-teal left sidebar with user menu and sign-out at the bottom.
@@ -87,6 +111,13 @@ export function AppShell({
     getSidebarSnapshot,
     getSidebarServerSnapshot
   );
+  const windowSnapshot = React.useSyncExternalStore(
+    subscribeIstClock,
+    getIstWindowSnapshot,
+    getIstWindowServerSnapshot
+  );
+  const [windowState, istTime] = windowSnapshot ? windowSnapshot.split("|") : ["", ""];
+  const isWindowOpen = windowState === "open";
 
   const toggleSidebar = React.useCallback(() => {
     const next = !getSidebarSnapshot();
@@ -166,6 +197,42 @@ export function AppShell({
         </nav>
 
         <div className="border-t border-sidebar-border p-3">
+          {windowState ? (
+            !collapsed ? (
+              <div
+                data-testid="sidebar-contact-window"
+                className="mb-2.5 flex items-center justify-between gap-2 rounded-md border border-sidebar-border bg-sidebar-accent/50 px-2.5 py-1.5 text-caption"
+              >
+                <span className="inline-flex items-center gap-1.5 font-medium text-sidebar-foreground">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "size-2 shrink-0 rounded-full",
+                      isWindowOpen ? "bg-emerald-400" : "bg-amber-400"
+                    )}
+                  />
+                  {isWindowOpen ? "Window Open" : "Window Closed"}
+                </span>
+                <span className="font-mono tabular-nums text-sidebar-foreground/75">
+                  {istTime} IST
+                </span>
+              </div>
+            ) : (
+              <div
+                data-testid="sidebar-contact-window"
+                title={`${isWindowOpen ? "Window Open" : "Window Closed"} · ${istTime} IST`}
+                className="mb-2 flex justify-center"
+              >
+                <span
+                  aria-label={`${isWindowOpen ? "Window Open" : "Window Closed"} at ${istTime} IST`}
+                  className={cn(
+                    "size-2.5 rounded-full",
+                    isWindowOpen ? "bg-emerald-400" : "bg-amber-400"
+                  )}
+                />
+              </div>
+            )
+          ) : null}
           {!collapsed ? (
             <div className="mb-2 flex flex-col gap-1 px-1">
               <div className="flex items-center justify-between gap-2">

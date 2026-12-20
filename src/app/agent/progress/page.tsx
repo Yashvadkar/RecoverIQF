@@ -5,6 +5,7 @@ import { StatCard } from "@/components/layout/stat-card";
 import { RoleShell } from "@/components/role-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
+import { AgentProgressCharts } from "@/features/cases/components/agent-progress-charts";
 import { getAgentProgress, getDemoModeFlag } from "@/features/cases/queries";
 import { formatINR, formatPercent } from "@/lib/format";
 
@@ -54,6 +55,8 @@ export default async function AgentProgressPage() {
             hint={`${performance?.visits_30d ?? 0} visits · ${performance?.calls_30d ?? 0} calls (30d)`}
           />
         </div>
+
+        <AgentProgressCharts performance={performance} />
 
         <Card>
           <CardHeader>

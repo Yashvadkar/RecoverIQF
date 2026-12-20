@@ -12,6 +12,7 @@ import { CountUp } from "@/components/motion/primitives";
 import { RoleShell } from "@/components/role-shell";
 import { getDemoModeFlag } from "@/features/cases/queries";
 import { OverviewCharts } from "@/features/executive/components/overview-charts";
+import { PortfolioFlowDiagram } from "@/features/executive/components/portfolio-flow-diagram";
 import { getExecutiveOverview } from "@/features/executive/queries";
 import { formatINR } from "@/lib/format";
 
@@ -105,6 +106,8 @@ export default async function ExecutivePage() {
             hint="Estimated, based on assumed unit costs"
           />
         </div>
+
+        <PortfolioFlowDiagram kpis={kpis} />
 
         <OverviewCharts ageing={ageing} collections={collections} />
       </div>

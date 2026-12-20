@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getDemoModeFlag } from "@/features/cases/queries";
+import { BranchComparisonChart } from "@/features/executive/components/branch-comparison-chart";
 import { getExecutiveBranches } from "@/features/executive/queries";
 import { formatINR, formatPercent } from "@/lib/format";
 
@@ -44,6 +45,7 @@ export default async function ExecutiveBranchesPage() {
 
         <section className="space-y-3">
           <h2 className="text-title text-foreground">Branch comparison</h2>
+          <BranchComparisonChart branches={branches} />
           <BranchSkyline3D branches={branches} />
           {branches.length === 0 ? (
             <EmptyState icon={Building2} message="No branch data available yet." />
