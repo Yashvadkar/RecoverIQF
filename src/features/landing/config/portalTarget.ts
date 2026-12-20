@@ -21,7 +21,7 @@ export function resolvePortalTargets(env?: {
   portalUrl?: string
   portalKind?: string
 }): PortalTargets {
-  const rawUrl = env?.portalUrl || "http://localhost:3000"
+  const rawUrl = env?.portalUrl ?? ""
   const baseUrl = normalizeUrl(rawUrl)
   const inferredKind: PortalKind =
     env?.portalKind === "vite" || env?.portalKind === "nextjs"
