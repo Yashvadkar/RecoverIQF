@@ -40,9 +40,9 @@ const NOTES: Record<string, { pos: string[]; neu: string[]; neg: string[] }> = {
 const MOOD: Record<string, [number, number]> = { Maharashtra: [0.5, 0.8], Karnataka: [0.3, 0.6], Gujarat: [0.55, 0.85] };
 
 async function reset() {
-  if (!YES) { console.log("This deletes ALL visits, calls, notes, promises, disputes, nudges and payments. Re-run with --yes."); return; }
+  if (!YES) { console.log("This deletes ALL visits, calls, notes, promises, disputes, nudges, payments and weight proposals. Re-run with --yes."); return; }
   const notNull = (t: string, col = "id") => db.from(t).delete().not(col, "is", null);
-  for (const t of ["nudges", "payments", "visits", "call_logs", "borrower_notes", "promises_to_pay", "disputes"]) await notNull(t);
+  for (const t of ["nudges", "payments", "visits", "call_logs", "borrower_notes", "promises_to_pay", "disputes", "weight_proposals"]) await notNull(t);
   await notNull("payment_events", "gateway_event_id");
   await db.from("case_events").delete().not("event_type", "in", "(case_created,allocated,risk_scored,reassigned)");
   await db.from("cases").update({ status: "assigned", contact_attempts: 0, amount_recovered: 0 }).not("assigned_agent_id", "is", null);

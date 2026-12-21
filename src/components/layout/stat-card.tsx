@@ -18,11 +18,18 @@ export function StatCard({
   className,
 }: StatCardProps) {
   return (
-    <Card className={cn("flex flex-col justify-between gap-2", className)}>
+    <Card
+      className={cn(
+        "group relative flex flex-col justify-between gap-2 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md",
+        className
+      )}
+    >
       <div className="flex items-center justify-between gap-2">
         <span className="label-caps text-muted-foreground">{label}</span>
         {Icon ? (
-          <Icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+          <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border/60 bg-background/60 text-muted-foreground transition-colors duration-200 group-hover:border-primary/30 group-hover:text-primary">
+            <Icon className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+          </div>
         ) : null}
       </div>
       <div className="text-kpi text-foreground tabular-nums">{value}</div>

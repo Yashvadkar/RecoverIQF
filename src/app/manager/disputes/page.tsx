@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import { getDemoModeFlag } from "@/features/cases/queries";
+import { AssistanceWorklistSection } from "@/features/manager/components/assistance-worklist-section";
 import { ResolveDisputeDialog } from "@/features/manager/components/resolve-dispute-dialog";
 import { getManagerDisputes } from "@/features/manager/queries";
 import { formatDateTimeIST } from "@/lib/format";
@@ -57,6 +58,9 @@ export default async function ManagerDisputesPage() {
                         }
                         label={d.status.replaceAll("_", " ")}
                       />
+                      {(d as { source?: string }).source === "borrower" ? (
+                        <StatusBadge tone="info" label="Borrower (portal)" />
+                      ) : null}
                       <Link
                         href={`/manager/cases/${d.case_id}`}
                         className="text-caption font-medium text-primary hover:underline"
@@ -85,6 +89,8 @@ export default async function ManagerDisputesPage() {
             })}
           </div>
         )}
+
+        {profile.role === "l2_manager" ? <AssistanceWorklistSection /> : null}
       </div>
     </RoleShell>
   );

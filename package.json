@@ -47,7 +47,7 @@
     "dexie": "^4.4.7",
     "gsap": "^3.15.1",
     "leaflet": "1.9.4",
-    "lucide-react": "^1.87.0",
+    "lucide-react": "^1.94.0",
     "motion": "15.0.2",
     "next": "16.5.0",
     "qrcode": "1.5.4",

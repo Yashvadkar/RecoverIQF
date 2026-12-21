@@ -12,6 +12,7 @@ import { CountUp } from "@/components/motion/primitives";
 import { RoleShell } from "@/components/role-shell";
 import { getDemoModeFlag } from "@/features/cases/queries";
 import { OverviewCharts } from "@/features/executive/components/overview-charts";
+import { ExecutivePipelineDiagram } from "@/features/executive/components/pipeline-diagram";
 import { getExecutiveOverview } from "@/features/executive/queries";
 import { formatINR } from "@/lib/format";
 
@@ -105,6 +106,15 @@ export default async function ExecutivePage() {
             hint="Estimated, based on assumed unit costs"
           />
         </div>
+
+        <ExecutivePipelineDiagram
+          totalCases={kpis?.total_cases ?? 0}
+          openCases={kpis?.open_cases ?? 0}
+          paidCases={kpis?.paid_cases ?? 0}
+          escalatedCases={kpis?.escalated_cases ?? 0}
+          disputeCases={kpis?.dispute_cases ?? 0}
+          openPromises={kpis?.open_promises ?? 0}
+        />
 
         <OverviewCharts ageing={ageing} collections={collections} />
       </div>

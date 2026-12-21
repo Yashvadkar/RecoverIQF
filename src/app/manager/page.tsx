@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import { WorklistFiltersBar } from "@/features/cases/components/worklist-filters";
 import { getDemoModeFlag } from "@/features/cases/queries";
+import { ManagerPortfolioChart } from "@/features/manager/components/manager-portfolio-chart";
 import { ReassignDialog } from "@/features/manager/components/reassign-dialog";
 import { getManagerPortfolio } from "@/features/manager/queries";
 import { formatINR, formatMaskedValue } from "@/lib/format";
@@ -89,6 +90,12 @@ export default async function ManagerPage({ searchParams }: ManagerPageProps) {
             value={kpis?.escalated_cases ?? 0}
           />
         </div>
+
+        <ManagerPortfolioChart
+          openCases={kpis?.open_cases ?? 0}
+          paidCases={kpis?.paid_cases ?? 0}
+          escalatedCases={kpis?.escalated_cases ?? 0}
+        />
 
         <WorklistFiltersBar
           basePath="/manager"

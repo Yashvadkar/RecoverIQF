@@ -68,12 +68,12 @@
 :root {
   --radius: 0.5rem;
 
-  /* Surfaces and text */
-  --background: #F7F6F0;
+  /* Surfaces and text (aligned with landing page teal/cream palette) */
+  --background: #F5F4EE;
   --foreground: #162620;
-  --card: #EFECE4;
+  --card: #EFEDE5;
   --card-foreground: #162620;
-  --popover: #EFECE4;
+  --popover: #EFEDE5;
   --popover-foreground: #162620;
   --muted: #E7E3D8;
   --muted-foreground: #6B726C;

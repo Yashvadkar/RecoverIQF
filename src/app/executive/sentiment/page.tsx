@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getDemoModeFlag } from "@/features/cases/queries";
+import { SentimentChart } from "@/features/executive/components/sentiment-chart";
 import { getExecutiveSentiment } from "@/features/executive/queries";
 
 function renderSentimentBadge(label: string | null | undefined) {
@@ -54,6 +55,7 @@ export default async function ExecutiveSentimentPage() {
 
         <section className="space-y-3">
           <h2 className="text-title text-foreground">By state (keyword-based)</h2>
+          <SentimentChart states={states} />
           {states.length === 0 ? (
             <EmptyState
               icon={MessageSquareText}

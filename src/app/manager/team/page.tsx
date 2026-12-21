@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getDemoModeFlag } from "@/features/cases/queries";
+import { TeamWorkloadChart } from "@/features/manager/components/team-workload-chart";
 import { getManagerTeam } from "@/features/manager/queries";
 import { formatINR, formatPercent } from "@/lib/format";
 
@@ -45,6 +46,7 @@ export default async function ManagerTeamPage() {
 
         <section className="space-y-3">
           <h2 className="text-title text-foreground">Workload &amp; capacity</h2>
+          <TeamWorkloadChart workload={workload} />
           {workload.length === 0 ? (
             <EmptyState icon={Users} message="No agents found in your scope." />
           ) : (

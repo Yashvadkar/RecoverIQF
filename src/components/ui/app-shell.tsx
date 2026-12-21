@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DemoDataBadge } from "@/components/ui/demo-badge";
+import { IstWindowBadge } from "@/components/ui/ist-window-badge";
 import { RecoverIQLogo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 
@@ -117,6 +118,9 @@ export function AppShell({
         </nav>
 
         <div className="border-t border-sidebar-border p-3">
+          <div className="mb-2.5">
+            <IstWindowBadge compact={collapsed} />
+          </div>
           {!collapsed ? (
             <div className="mb-2 flex flex-col gap-1 px-1">
               <div className="flex items-center justify-between gap-2">
