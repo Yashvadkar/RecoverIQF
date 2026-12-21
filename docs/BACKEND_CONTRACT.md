@@ -109,3 +109,100 @@ POST /api/borrower/pay {} -> {url} (open it; it is the Razorpay payment link) | 
 POST /api/borrower/logout {} -> {ok:true}
 429 {error:'too_many_requests'} and 503 {error:'unavailable'} can occur on any call. UX: 30 s resend countdown, show masked destination, 5 attempts then a 30 minute lock, show friendly copy for each reason. If demo_notice is present, show it. demo_code appears only in demo deployments: show it as "Demo code".
 OTP messages are English only for now (limitation). Staff APIs are unchanged; "/" is public, signed-in staff are redirected to their role home by the proxy.
+
+## 15. Agent map and visit suggestions
+rpc suggest_visits({p_limit?: 1-50, default 15}): active agents only (others get 42501). Returns:
+{generated_at, origin:{lat,lng}|null, origin_basis:'last_visit_today'|'home'|'home_pincode'|'none',
+ window:{open, start, end, reason:null|'quiet_hours'|'excluded_date'|'excluded_weekday'}, locations_are, method,
+ areas:[{pincode, area, city, lat, lng, distance_km, cases, amount_remaining, score}],
+ cases:[{case_id, account_masked, masked_name, status, pincode, area, city, lat, lng, location_known, distance_km,
+         score, amount_remaining, dpd, next_action, contacts_left, reasons:[{factor, points, detail}]}]}
+factor is one of risk, dpd, promise, next_action, amount, distance. Points add up to the score (never below 0).
+UI rules: tiles from OpenStreetMap only (CSP), with the credit "(c) OpenStreetMap contributors"; install the map library through npm, never a CDN.
+Pins are pincode-area centroids: label them "approximate area, not the borrower's address". Cases with location_known=false are listed but not pinned.
+Never call this AI or a prediction; show the reasons. "Navigate" is a link out to a maps app using the area's lat/lng. When window.open is false, show the reason.
+Refresh after each check-in (the origin moves to last_visit_today). pincode_geo is read-only reference data.
+
+## 16. Voice note errors (POST /api/notes/transcribe)
+Error responses are {error, reason?, provider?}. provider = {status, code, request_id}; request_id is safe to show as a support reference (never contains audio, text or personal data).
+400 audio_rejected, with reason: audio_too_long (clip is over 30 seconds: ask for a shorter note), audio_unreadable (empty or corrupt: record again), audio_type (unsupported format), audio_too_large.
+502 unavailable, with reason: provider_request_error (our request was wrong, not the recording: show a generic failure and do not blame the audio), provider_auth, provider_quota, provider_error.
+503 busy (reason rate_limited): retry with backoff. 422 no_speech and all earlier codes are unchanged.
+Offline queue: retry later on provider_error and busy; do not auto-retry provider_request_error, provider_auth or provider_quota.
+Limit: the provider accepts at most 30 seconds of audio per request.
+
+## 17. Borrower disputes and help requests
+POST /api/borrower/dispute {reason (5-500 chars)} -> {ok:true, status:'open'} | {ok:false, reason:'invalid_reason'|'already_open'|'case_closed'|'unavailable'} with HTTP 400/409/409/503.
+POST /api/borrower/request {kind:'callback'|'hardship'|'extension'|'settlement', note?(max 300), window?:'morning'|'afternoon'|'evening'} -> {ok:true, kind, status:'open'} | {ok:false, reason:'invalid_kind'|'invalid_note'|'invalid_window'|'already_open'|'rate_limited'|'case_closed'|'unavailable'} with HTTP 400/409/429/503.
+Both need the portal session cookie and the x-riq-portal header. GET /api/borrower/me now also returns summary.requests: [{kind, status:'open'|'in_progress'|'resolved'|'declined', created_at, resolved_at}], newest first. Never show staff notes or names.
+A dispute makes the case status 'dispute' (summary.status 'dispute_under_review'); it is closed by staff.
+Staff side:
+disputes.raised_by can now be null and disputes.source is 'staff' or 'borrower'. Show "Borrower (portal)" when source='borrower'; never assume raised_by exists.
+View assistance_worklist (agents and L2 managers only): id, case_id, kind, status, note, preferred_window, owner_id, created_at, resolved_at, resolution_note, account_masked, masked_name, city, amount_remaining, dpd.
+rpc resolve_assistance_request({p_id, p_status:'in_progress'|'resolved'|'declined', p_note?}): only the owner or an executive; resolved and declined need a note of 5-500 chars. Errors: 42501 not allowed, 23514 already closed or note missing, P0002 not found.
+New case-trail event types: assistance_requested (no actor) and assistance_updated (the staff actor). The existing dispute_raised event has no actor for borrower disputes.
+Executives and L1 managers cannot read request notes; counts for their dashboards are not built yet.## 14. Borrower portal (no borrower accounts)
+
+A borrower opens a personal link from a reminder (SMS or email), proves it is them with a 6-digit code sent to their registered phone or email, and then gets a short session. The browser never talks to the database for any of this: the frontend only calls the `/api/borrower/*` routes in 14.1. The page lives at `/p/[token]` and is public (no staff layout, no staff login, no analytics or third-party scripts).
+
+Link and session rules (enforced by the database):
+- A link is a random 256-bit token; only its hash is stored. It expires after 7 days, is revoked when the case is paid or closed, and at most 5 links stay active per case (older ones are revoked).
+- A code is valid for 10 minutes. A new code can be requested after 30 seconds, at most 3 per hour per link and 6 per day per case. 5 wrong codes lock the link for 30 minutes; 3 lockouts in a day revoke it.
+- A session ends after 15 idle minutes or 60 minutes in total. After full payment, an already-open session stays read-only (receipt view) until it expires; no new login is possible.
+- Codes are sent through the same demo guard and allowlists as reminders. OTP messages are English only for now.
+
+The data a borrower sees (`GET /api/borrower/me` returns `{summary, payments, messages}`):
+- `summary`: `lender_name`, `status` (`payment_due` | `promise_recorded` | `dispute_under_review` | `paid` | `closed`), `case_open`, `account_masked`, `masked_name`, `language` (en, hi, mr, kn, gu), `product`, `emi_amount`, `outstanding_amount`, `overdue_amount`, `amount_recovered`, `amount_remaining`, `missed_emis`, `overdue_since`, `days_past_due`, `open_promise` ({date, amount} or null), `dispute` ({status, raised_at, resolved_at} or null), `pending_payment` ({amount, created_at, url} or null), `requests` (list of {kind, status, created_at, resolved_at}, newest first), `contact_window` ({start, end, tz}), `reminder_limits` ({per_day, per_week}).
+- `payments`: list of `{ref, amount, method, status ('confirmed' | 'initiated'), receipt_no, at}`.
+- `messages`: list of `{at, channel, kind}` for sent reminders only. Never message text and never blocked items.
+- Never shown: risk score, agent notes, sentiment, GPS, internal statuses, staff names or ids.
+
+### 14.1 HTTP API
+Every POST needs the header `x-riq-portal: 1` and a JSON body. Responses are never cached. The session is an httpOnly, SameSite=Strict cookie set by the server; the page cannot read it and sends nothing extra. The raw token from the URL goes only to `/link` and `/otp/*`.
+- `POST /api/borrower/link {token}` returns `{status:'ok', masked_phone, has_email}` or `{status:'invalid'|'expired'|'revoked'|'locked', retry_after_s?}`.
+- `POST /api/borrower/otp/request {token, channel?:'sms'|'email'}` returns `{ok:true, channel, sent_to, demo_notice?, demo_code?}` or `{ok:false, reason:'invalid'|'expired'|'revoked'|'locked'|'rate_limited'|'no_contact'|'send_failed'|'link_unavailable', retry_after_s?}`.
+- `POST /api/borrower/otp/verify {token, code}` returns `{ok:true}` (cookie set) or `{ok:false, reason:'wrong_code'|'locked'|'no_active_code'|'invalid'|..., attempts_left?, retry_after_s?}`.
+- `GET /api/borrower/me` returns the data above. 401 `{error:'session_expired'|'session_required'}` means show the code screen again.
+- `GET /api/borrower/receipt/[ref]` returns `{receipt_no, amount, method, paid_at, account_masked, lender_name}` or 404.
+- `POST /api/borrower/pay {}` returns `{url}` (open it: it is the Razorpay payment link), 409 `case_closed`, or 503 `link_unavailable`.
+- `POST /api/borrower/dispute {reason}` and `POST /api/borrower/request {kind, note?, window?}`: see section 17.
+- `POST /api/borrower/logout {}` returns `{ok:true}`.
+- Any call can also return 429 `{error:'too_many_requests'}` or 503 `{error:'unavailable'}`.
+
+UX rules: show the masked destination, a 30 second resend countdown, the attempts left, and friendly copy for every reason above. If `demo_notice` is present show it. `demo_code` appears only on demo deployments: show it as "Demo code" and never on a production-like deployment.
+
+## 15. Agent map and visit suggestions
+`rpc suggest_visits({p_limit?: 1-50, default 15})`: active field agents only (others get 42501). It returns:
+`{generated_at, origin:{lat,lng}|null, origin_basis:'last_visit_today'|'home'|'home_pincode'|'none', window:{open, start, end, reason:null|'quiet_hours'|'excluded_date'|'excluded_weekday'}, locations_are, method, areas:[{pincode, area, city, lat, lng, distance_km, cases, amount_remaining, score}], cases:[{case_id, account_masked, masked_name, status, pincode, area, city, lat, lng, location_known, distance_km, score, amount_remaining, dpd, next_action, contacts_left, reasons:[{factor, points, detail}]}]}`
+- `factor` is one of risk, dpd, promise, next_action, amount, distance. The points add up to the score (never below 0). The score is a transparent priority, not a prediction.
+- Pins are pincode-area centroids from the India Post directory, not addresses. Label them "approximate area, not the borrower's address". Cases with `location_known=false` are listed but not pinned. About 18 of 275 pincodes in the six demo cities have no usable coordinates.
+- Map tiles come from OpenStreetMap only (the CSP allows only that origin). Show "(c) OpenStreetMap contributors". Install the map library through npm; never load it from a CDN.
+- "Navigate" is a link out to a maps app using the area's lat/lng. Never embed a third-party map or call a maps API from the page.
+- When `window.open` is false, show the reason and do not prompt for visits. Refresh after each check-in (the origin moves to `last_visit_today`).
+- `pincode_geo` is read-only reference data.
+
+## 16. Voice note errors (POST /api/notes/transcribe)
+Error responses are `{error, reason?, provider?}`. `provider` is `{status, code, request_id}`; `request_id` is safe to show as a support reference (it never contains audio, text or personal data).
+- 400 `audio_rejected`, with reason `audio_too_long` (over 30 seconds: ask for a shorter note), `audio_unreadable` (empty or corrupt: record again), `audio_type` (unsupported format) or `audio_too_large`.
+- 502 `unavailable`, with reason `provider_request_error` (our request was wrong, not the recording: show a generic failure and do not blame the audio), `provider_auth`, `provider_quota` or `provider_error`.
+- 503 `busy` (reason `rate_limited`): retry with backoff. 422 `no_speech` and all earlier codes are unchanged.
+- Offline queue: retry later on `provider_error` and `busy`; do not auto-retry `provider_request_error`, `provider_auth` or `provider_quota`.
+- Limit: the provider accepts at most 30 seconds of audio per request.
+
+## 17. Borrower disputes and help requests
+- `POST /api/borrower/dispute {reason (5-500 chars)}` returns `{ok:true, status:'open'}` or `{ok:false, reason:'invalid_reason'|'already_open'|'case_closed'|'unavailable'}` with HTTP 400, 409, 409 or 503.
+- `POST /api/borrower/request {kind:'callback'|'hardship'|'extension'|'settlement', note?(max 300), window?:'morning'|'afternoon'|'evening'}` returns `{ok:true, kind, status:'open'}` or `{ok:false, reason:'invalid_kind'|'invalid_note'|'invalid_window'|'already_open'|'rate_limited'|'case_closed'|'unavailable'}` with HTTP 400, 409, 429 or 503. One request of each kind can be open at a time; at most 6 per case per day.
+- A dispute makes the case status `dispute`; staff close it. Never show staff notes or names to the borrower.
+
+Staff side:
+- `disputes.raised_by` can now be null and `disputes.source` is `staff` or `borrower`. Show "Borrower (portal)" when `source='borrower'`; never assume `raised_by` exists.
+- View `assistance_worklist` (agents and L2 managers only): `id, case_id, kind, status, note, preferred_window, owner_id, created_at, resolved_at, resolution_note, account_masked, masked_name, city, amount_remaining, dpd`.
+- `rpc resolve_assistance_request({p_id, p_status:'in_progress'|'resolved'|'declined', p_note?})`: only the owner or an executive; `resolved` and `declined` need a note of 5-500 characters. Errors: 42501 not allowed, 23514 already closed or note missing, P0002 not found.
+- Case-trail event types: `assistance_requested` (no actor) and `assistance_updated` (the staff actor). The existing `dispute_raised` event has no actor for borrower disputes.
+- Executives and L1 managers cannot read request notes (a borrower's free text may contain personal data). Counts for their dashboards are not built.
+
+## 18. Public routes and redirects
+- Public: `/` (landing page), `/login`, `/p/*` (borrower page), `/api/borrower/*`, `/api/health` and `/api/webhooks/*`. Everything else needs a signed-in staff user (or a bearer token on routes that accept one).
+- A signed-in staff user who opens `/` or `/login` is redirected to their home: agent `/agent`, L1 and L2 manager `/manager`, executive `/executive`.
+- Static files (images, fonts, js, css, webmanifest, txt, xml) skip the sign-in check, so a service worker and manifest work for signed-out visitors.
+- The landing page must not read from the database. Any case shown on it is sample data and must say "Sample data".

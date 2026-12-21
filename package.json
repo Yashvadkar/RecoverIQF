@@ -28,12 +28,14 @@
     "preflight": "tsx scripts/preflight.ts",
     "simulate:payment": "tsx scripts/stimulate-payment.ts",
     "verify:ops": "tsx scripts/verify-ops.ts",
+    "verify:speech": "tsx scripts/verify-speech.ts",
     "import:pincodes": "tsx scripts/import-pincodes.ts",
     "verify:map": "tsx scripts/verify-map.ts",
     "verify:portfolio": "tsx scripts/verify-portfolio.ts",
     "verify:portal": "tsx scripts/verify-portal.ts",
-    "verify:borrower": "tsx scripts/verify-borrower.ts"
-  
+    "verify:borrower": "tsx scripts/verify-borrower.ts",
+    "verify:requests": "tsx scripts/verify-requests.ts",
+    "qa": "node scripts/verify-all.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

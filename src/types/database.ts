@@ -92,6 +92,49 @@ export type Database = {
           },
         ]
       }
+      assistance_requests: {
+        Row: {
+          case_id: string
+          created_at: string
+          id: string
+          kind: string
+          note: string | null
+          owner_id: string | null
+          preferred_window: string | null
+          resolution_note: string | null
+          resolved_at: string | null
+          source: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          case_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          note?: string | null
+          owner_id?: string | null
+          preferred_window?: string | null
+          resolution_note?: string | null
+          resolved_at?: string | null
+          source?: string
+          status?: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          owner_id?: string | null
+          preferred_window?: string | null
+          resolution_note?: string | null
+          resolved_at?: string | null
+          source?: string
+          status?: string
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           action: string
@@ -682,8 +725,9 @@ export type Database = {
           created_at: string
           id: string
           owner_id: string | null
-          raised_by: string
+          raised_by: string | null
           reason: string
+          source: string
           resolution_note: string | null
           resolved_at: string | null
           status: Database["public"]["Enums"]["dispute_status"]
@@ -694,8 +738,9 @@ export type Database = {
           created_at?: string
           id?: string
           owner_id?: string | null
-          raised_by: string
+          raised_by?: string | null
           reason: string
+          source?: string
           resolution_note?: string | null
           resolved_at?: string | null
           status?: Database["public"]["Enums"]["dispute_status"]
@@ -705,8 +750,9 @@ export type Database = {
           created_at?: string
           id?: string
           owner_id?: string | null
-          raised_by?: string
+          raised_by?: string | null
           reason?: string
+          source?: string
           resolution_note?: string | null
           resolved_at?: string | null
           status?: Database["public"]["Enums"]["dispute_status"]
@@ -1724,6 +1770,26 @@ export type Database = {
           },
         ]
       }
+      assistance_worklist: {
+        Row: {
+          account_masked: string | null
+          amount_remaining: number | null
+          case_id: string | null
+          city: string | null
+          created_at: string | null
+          dpd: number | null
+          id: string | null
+          kind: string | null
+          masked_name: string | null
+          note: string | null
+          owner_id: string | null
+          preferred_window: string | null
+          resolution_note: string | null
+          resolved_at: string | null
+          status: string | null
+        }
+        Relationships: []
+      }
       case_overview: {
         Row: {
           account_masked: string | null
@@ -2201,12 +2267,17 @@ export type Database = {
       portal_pay_context: { Args: { p_session_hash: string }; Returns: Json }
       portal_payments: { Args: { p_session_hash: string }; Returns: Json }
       portal_purge_case: { Args: { p_case_id: string }; Returns: undefined }
+      portal_raise_dispute: { Args: { p_reason: string; p_session_hash: string }; Returns: Json }
       portal_rate_hit: {
         Args: { p_key: string; p_limit: number; p_window_s: number }
         Returns: boolean
       }
       portal_receipt: {
         Args: { p_payment_id: string; p_session_hash: string }
+        Returns: Json
+      }
+      portal_request_help: {
+        Args: { p_kind: string; p_note?: string; p_session_hash: string; p_window?: string }
         Returns: Json
       }
       portal_request_otp: {
@@ -2228,6 +2299,10 @@ export type Database = {
       propose_risk_weights: { Args: Record<PropertyKey, never>; Returns: Json }
       reassign_case: {
         Args: { p_agent_id: string; p_case_id: string; p_reason: string }
+        Returns: undefined
+      }
+      resolve_assistance_request: {
+        Args: { p_id: string; p_note?: string; p_status: string }
         Returns: undefined
       }
       resolve_dispute: {
