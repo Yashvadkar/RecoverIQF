@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createPaymentLink } from "@/lib/razorpay";
+import { checkCollectAmount } from "@/lib/collect-limit";
 
 const inputSchema = z.object({
   caseId: z.string().uuid(),
@@ -29,8 +30,12 @@ export async function startCollection(input: unknown): Promise<CollectionResult>
 
   // Row-level security limits this to cases the signed-in user can see.
   const { data: c } = await supabase
-    .from("case_overview").select("id, account_masked").eq("id", caseId).maybeSingle();
+    .from("case_overview").select("id, account_masked, amount_remaining").eq("id", caseId).maybeSingle();
   if (!c) return { ok: false, error: "Case not found." };
+
+  // Never collect more than what is still owed on this case.
+  const limit = checkCollectAmount(amount, c.amount_remaining);
+  if (!limit.ok) return { ok: false, error: limit.error };
 
   const admin = createAdminClient();
   const paymentId = randomUUID();

@@ -35,7 +35,8 @@
     "verify:portal": "tsx scripts/verify-portal.ts",
     "verify:borrower": "tsx scripts/verify-borrower.ts",
     "verify:requests": "tsx scripts/verify-requests.ts",
-    "qa": "node scripts/verify-all.mjs"
+    "qa": "node scripts/verify-all.mjs",
+    "verify:collect": "tsx scripts/verify-collect.ts"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
