@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { AlertTriangle, Briefcase, CheckCircle2, IndianRupee } from "lucide-react";
+import { Suspense } from "react";
+import { Collections } from "@/components/charts/collections";
 import { requireRole } from "@/lib/auth";
 import { PageHeader } from "@/components/layout/page-header";
 import { StatCard } from "@/components/layout/stat-card";
+import { RecoveryMap } from "@/components/recovery-map";
 import { RoleShell } from "@/components/role-shell";
 import { StatusBadge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
@@ -33,24 +36,23 @@ interface ManagerPageProps {
 }
 
 export default async function ManagerPage({ searchParams }: ManagerPageProps) {
-  const [profile, params, demoMode] = await Promise.all([
-    requireRole("l1_manager", "l2_manager"),
-    searchParams,
-    getDemoModeFlag(),
-  ]);
-
+  const params = await searchParams;
   const dpdBucket = getSingleParam(params, "dpd_bucket");
   const nextAction = getSingleParam(params, "next_action");
   const status = getSingleParam(params, "status");
   const rawPage = getSingleParam(params, "page");
 
-  const { kpis, rows, totalCount, page, pageSize, agents } =
-    await getManagerPortfolio({
-      dpd_bucket: dpdBucket,
-      next_action: nextAction,
-      status,
-      page: rawPage ? Number.parseInt(rawPage, 10) : 1,
-    });
+  const [profile, demoMode, { kpis, rows, totalCount, page, pageSize, agents }] =
+    await Promise.all([
+      requireRole("l1_manager", "l2_manager"),
+      getDemoModeFlag(),
+      getManagerPortfolio({
+        dpd_bucket: dpdBucket,
+        next_action: nextAction,
+        status,
+        page: rawPage ? Number.parseInt(rawPage, 10) : 1,
+      }),
+    ]);
 
   const roleLabel =
     profile.role === "l2_manager" ? "L2 Manager" : "L1 Manager";

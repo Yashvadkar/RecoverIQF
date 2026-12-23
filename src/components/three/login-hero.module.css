@@ -1,0 +1,70 @@
+.chart {
+  margin-top: 32px;
+  padding: 20px;
+  border: 1px solid #ffffff29;
+  border-radius: 18px;
+  background: #ffffff08;
+}
+.chart figcaption { display: flex; align-items: center; justify-content: space-between; font-weight: 550; }
+.chart small { display: block; font-size: 12px; color: #bdd2ce; font-weight: 400; margin-top: 2px; }
+.chart [role=group] { display: flex; padding: 3px; background: #09282d; border-radius: 30px; }
+.chart button { cursor: pointer; }
+.chart button:focus-visible { outline: 2px solid #e9d179; outline-offset: 2px; }
+.chart [role=group] button { font-size: 13px; padding: 6px 14px; border-radius: 30px; }
+.chart [role=group] button[aria-pressed=true] { background: #f5f4ee; color: #103339; }
+.scene { perspective: 900px; padding: 36px 0 32px; }
+.plot {
+  display: flex;
+  height: clamp(140px, 20vh, 210px);
+  background: repeating-linear-gradient(to top, #d6fff226 0 1px, transparent 1px 25%);
+  border-bottom: 1px solid #aac7be70;
+  transform: rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));
+  transition: transform .28s ease-out;
+  transform-style: preserve-3d;
+}
+.plot button { position: relative; flex: 1; transform-style: preserve-3d; }
+.column {
+  position: absolute;
+  bottom: 0;
+  left: 19%;
+  width: 48%;
+  transition: height .55s cubic-bezier(.23,1,.32,1), transform .32s;
+  transform-style: preserve-3d;
+}
+.column > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#93dece,#398b84);
+  transform-origin: bottom;
+  box-shadow: 6px 6px 15px #041c2144;
+}
+.column > span::before, .column > span::after { content: ""; position: absolute; }
+.column > span::before {
+  bottom: 100%; left: 0; width: 100%; height: 8px;
+  transform: skewX(-48deg); transform-origin: bottom;
+  background: #ccfff2;
+}
+.column > span::after {
+  left: 100%; bottom: 0; width: 9px; height: 100%;
+  transform: skewY(-42deg); transform-origin: left bottom;
+  background: linear-gradient(#479d91,#226561);
+}
+.plot button[data-highlight=true] .column { transform: translateZ(25px); }
+.plot button[data-highlight=true] .column > span { background: linear-gradient(#f8de8c,#b49642); }
+.plot button[data-highlight=true] .column > span::before { background: #fff2bf; }
+.plot button[data-highlight=true] .column > span::after { background: #997a32; }
+.column strong, .month { position: absolute; left: 50%; transform: translateX(-50%); font-size: 13px; }
+.column strong { bottom: calc(100% + 13px); left: calc(50% + 4px); font-weight: 550; }
+.month { top: calc(100% + 9px); color: #d4e6e1; }
+@media (prefers-reduced-motion: no-preference) {
+  .column > span { animation: rise .65s cubic-bezier(.22,1,.36,1) backwards; }
+}
+@keyframes rise { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .plot, .column { transition: none; transform: none !important; }
+}
+@media(max-width: 540px) {
+  .chart { padding: 14px 10px; }
+  .chart [role=group] button { padding: 6px 9px; }
+  .chart figcaption { flex-wrap: wrap; gap: 8px; }
+}

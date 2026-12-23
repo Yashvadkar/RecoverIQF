@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import LandingPage from "@/features/landing/LandingPage";
 import { getProfile, HOME_BY_ROLE } from "@/lib/auth";
 import LandingPage from "@/features/landing/LandingPage";
 

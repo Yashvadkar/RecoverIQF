@@ -385,7 +385,7 @@ export function VoiceRecorderSheet({
               />
 
               <SheetFooter>
-                <Button type="submit" size="field" disabled={saving}>
+                <Button type="submit" size="field" aria-busy={saving} disabled={saving}>
                   {saving ? "Saving..." : "Save voice note"}
                 </Button>
               </SheetFooter>

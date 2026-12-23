@@ -1,5 +1,6 @@
 "use client";
 
+import "./primitives.css";
 import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatINR, formatPercent } from "@/lib/format";
@@ -15,7 +16,7 @@ export interface FadeInProps {
 }
 
 /**
- * Subtle transform + opacity entrance (150–300ms, ease-out).
+ * Subtle transform + opacity entrance (150Ã¢â‚¬â€œ300ms, ease-out).
  */
 export function FadeIn({
   children,
@@ -62,35 +63,15 @@ export function Stagger({
   maxItems = 12,
   className,
 }: StaggerProps) {
-  const prefersReduced = useReducedMotion();
   const cap = Math.min(maxItems, 12);
-  const items = React.Children.toArray(children);
-
-  if (prefersReduced) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
     <div className={className}>
-      {items.map((child, idx) => {
-        if (idx >= cap) {
-          return <React.Fragment key={idx}>{child}</React.Fragment>;
-        }
-        return (
-          <motion.div
-            key={idx}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.2,
-              delay: (idx * stepMs) / 1000,
-              ease: EASE_OUT,
-            }}
-          >
-            {child}
-          </motion.div>
-        );
-      })}
+      {React.Children.toArray(children).map((child, idx) =>
+        idx >= cap ? <React.Fragment key={idx}>{child}</React.Fragment> :
+        <div className="iq-stagger" key={idx} style={{animationDelay:idx*stepMs+"ms"}}>
+          {child}
+        </div>
+      )}
     </div>
   );
 }
@@ -115,52 +96,22 @@ export interface CountUpProps {
   className?: string;
 }
 
-/**
- * Counts up from 0 to `value` over 150–300ms and always ends on the exact `value`.
- */
-export function CountUp({
-  value,
-  format = "number",
-  durationMs = 280,
-  className,
-}: CountUpProps) {
-  const prefersReduced = useReducedMotion();
-  const [animatedValue, setAnimatedValue] = React.useState<number>(value);
+/** Roll decorative digits while exposing the final value once to screen readers. */
+export function RollingValue({text,durationMs=510}:{text:string;durationMs?:number}) {
+  return <span className="inline-block whitespace-nowrap tabular-nums">
+    <span className="sr-only">{text}</span>
+    <span aria-hidden="true" key={text}>
+      {Array.from(text,(char,i)=> /[0-9]/.test(char) ?
+        <span className="inline-block overflow-hidden align-bottom" style={{height:"1.25em",lineHeight:"1.25em"}} key={i}>
+          <span className="iq-digit block" style={{animationDuration:durationMs+"ms",animationDelay:Math.min(9,i)*19+"ms"}}>
+            {[0,1,2,3].map(n=><span className="block" key={n}>{(+char-n+10)%10}</span>)}
+          </span>
+        </span>:char)}
+    </span>
+  </span>;
+}
 
-  React.useEffect(() => {
-    if (prefersReduced || !Number.isFinite(value)) {
-      return;
-    }
-
-    const duration = Math.min(Math.max(durationMs, 150), 300);
-    const start = performance.now();
-    let frameId = 0;
-
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const progress = Math.min(1, elapsed / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      if (progress < 1) {
-        setAnimatedValue(value * eased);
-        frameId = requestAnimationFrame(tick);
-      } else {
-        setAnimatedValue(value);
-      }
-    };
-
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
-  }, [value, durationMs, prefersReduced]);
-
-  const shownValue =
-    prefersReduced || !Number.isFinite(value) ? value : animatedValue;
-
-  const formattedValue =
-    format === "inr"
-      ? formatINR(Math.round(shownValue))
-      : format === "percent"
-        ? formatPercent(shownValue)
-        : String(Math.round(shownValue));
-
-  return <span className={className}>{formattedValue}</span>;
+export function CountUp({value,format="number",durationMs,className}:CountUpProps) {
+  const text=format==="inr"?formatINR(value):format==="percent"?formatPercent(value):String(Math.round(value));
+  return <span className={className}><RollingValue text={text} durationMs={durationMs}/></span>;
 }

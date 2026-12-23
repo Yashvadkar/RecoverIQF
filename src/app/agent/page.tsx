@@ -1,7 +1,10 @@
+import { Suspense } from "react";
+import { Collections } from "@/components/charts/collections";
 import { requireRole } from "@/lib/auth";
 import { PageHeader } from "@/components/layout/page-header";
 import { RoleShell } from "@/components/role-shell";
 import { OfflineBanner } from "@/components/ui/offline-banner";
+import { QueueRisk } from "@/features/cases/components/queue-risk";
 import { Pagination } from "@/components/ui/pagination";
 import { WorklistFiltersBar } from "@/features/cases/components/worklist-filters";
 import { WorklistList } from "@/features/cases/components/worklist-list";
@@ -16,23 +19,23 @@ interface AgentPageProps {
 }
 
 export default async function AgentPage({ searchParams }: AgentPageProps) {
-  const [profile, params, demoMode] = await Promise.all([
-    requireRole("agent"),
-    searchParams,
-    getDemoModeFlag(),
-  ]);
-
+  const params = await searchParams;
   const dpdBucket = getSingleParam(params, "dpd_bucket");
   const nextAction = getSingleParam(params, "next_action");
   const status = getSingleParam(params, "status");
   const rawPage = getSingleParam(params, "page");
 
-  const { rows, totalCount, page, pageSize } = await getAgentWorklist({
-    dpd_bucket: dpdBucket,
-    next_action: nextAction,
-    status,
-    page: rawPage ? Number.parseInt(rawPage, 10) : 1,
-  });
+  const [profile, demoMode, { rows, totalCount, page, pageSize }] =
+    await Promise.all([
+      requireRole("agent"),
+      getDemoModeFlag(),
+      getAgentWorklist({
+        dpd_bucket: dpdBucket,
+        next_action: nextAction,
+        status,
+        page: rawPage ? Number.parseInt(rawPage, 10) : 1,
+      }),
+    ]);
 
   const hasFilters = Boolean(dpdBucket || nextAction || status);
 
@@ -50,6 +53,11 @@ export default async function AgentPage({ searchParams }: AgentPageProps) {
         />
 
         <OfflineBanner />
+        <QueueRisk risks={rows.map((row) => row.risk_band)} />
+
+        <Suspense fallback={<p role="status">Loading collections...</p>}>
+          <Collections scope="My cases" />
+        </Suspense>
 
         <WorklistFiltersBar
           basePath="/agent"

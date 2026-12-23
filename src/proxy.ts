@@ -18,7 +18,11 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (BORROWER_PREFIXES.some((p) => path.startsWith(p))) return NextResponse.next({ request });
 
-  let response = NextResponse.next({ request });
+  const requestHeaders = new Headers(request.headers);
+  // Strip any client-supplied value before trusting it downstream.
+  requestHeaders.delete("x-recoveriq-uid");
+
+  let response = NextResponse.next({ request: { headers: requestHeaders } });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -27,7 +31,7 @@ export async function proxy(request: NextRequest) {
         getAll: () => request.cookies.getAll(),
         setAll: (list) => {
           list.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = NextResponse.next({ request: { headers: requestHeaders } });
           list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },
@@ -36,6 +40,12 @@ export async function proxy(request: NextRequest) {
 
   // getUser() validates the token with Supabase Auth, so don't swap it for a cookie read.
   const { data: { user } } = await supabase.auth.getUser();
+  if (user) {
+    requestHeaders.set("x-recoveriq-uid", user.id);
+    const updated = NextResponse.next({ request: { headers: requestHeaders } });
+    response.cookies.getAll().forEach((c) => updated.cookies.set(c));
+    response = updated;
+  }
   const isPublic = path === "/" || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 
   if (!user && !isPublic) {
@@ -59,6 +69,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/webhooks|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|woff2?|mp4|webm|txt|xml|js|css|map|webmanifest)$).*)",
+    "/((?!_next/static|_next/image|_next/hmr|_next/webpack-hmr|favicon.ico|api/webhooks|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|woff2?|mp4|webm|txt|xml|js|css|map|webmanifest)$).*)",
   ],
 };

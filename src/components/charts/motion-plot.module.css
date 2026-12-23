@@ -1,0 +1,28 @@
+.scene {
+  height: 100%;
+  width: 100%;
+  perspective: 1150px;
+}
+.plane {
+  height: 100%;
+  transform: rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
+  transition: transform 220ms ease-out;
+}
+.bar { transition: filter 180ms; }
+.bar[data-active=true] {
+  filter: brightness(1.24) drop-shadow(0 4px 4px #10333942);
+}
+.plane :global(.recharts-area-curve) { filter: drop-shadow(0 4px 2px #10333930); }
+.plane :global(.recharts-active-dot) { filter: drop-shadow(0 3px 3px #10333966); }
+.plane :global(.recharts-tooltip-wrapper) { z-index: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .plane:focus-within { transform: rotateX(var(--pitch, 2deg)) rotateY(var(--yaw, 0deg)); }
+  .bar[data-active=true] { animation: lift 420ms ease-out; }
+}
+@keyframes lift {
+  45% { translate: 0 -3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plane, .bar { transition: none; }
+  .plane { transform: none; }
+}

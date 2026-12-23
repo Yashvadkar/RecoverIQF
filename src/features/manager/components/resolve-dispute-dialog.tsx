@@ -94,7 +94,7 @@ export function ResolveDisputeDialog({ disputeId }: { disputeId: string }) {
             </p>
           ) : null}
           <DialogFooter>
-            <Button type="submit" disabled={submitting}>
+            <Button type="submit" aria-busy={submitting} disabled={submitting}>
               {submitting ? "Saving..." : "Submit decision"}
             </Button>
           </DialogFooter>

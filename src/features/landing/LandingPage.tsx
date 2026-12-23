@@ -27,21 +27,21 @@ export default function App() {
         cta: { label: "Request Pilot", href: "#get-started" },
       }}
       hero={{
-        title: "One case. One trail.\n*Full* visibility.",
-        text: "RecoverIQ converts overdue-account intakes into prioritized field & digital recovery queues—enforcing 08:00-19:00 IST contact windows, offline IndexedDB check-ins, Razorpay webhook verification, and SHA-256 audit chains.",
+        title: "Prioritize overdue loans into *auditable* recovery.",
+        text: "Deduplicates intake, scores risk with explainable factors, and unites field agents, paylinks, and audit trails.",
         primary: { label: "Request pilot", href: "#get-started" },
         secondary: { label: PORTAL_TARGETS.payDemoLabel, href: PORTAL_TARGETS.payDemoHref },
       }}
       accounts={[
-        { id: "field", name: "Field Recovery", kind: `High-Risk · ~${BACKEND_CONTRACT_SPEC.demoDataset.fieldCasesApprox} assigned · Pin-code routed`, balance: 28450000 },
-        { id: "digital", name: "Digital Self-Cure", kind: "Low/Med-Risk · Capped SMS & Email PayLinks", balance: 19200000 },
-        { id: "settled", name: "Settled & Confirmed", kind: "Razorpay webhook verified · Receipt RIQ-...", balance: 14850000 },
+        { id: "field", name: "Field Recovery", kind: `High-Risk Â· ~${BACKEND_CONTRACT_SPEC.demoDataset.fieldCasesApprox} assigned Â· Pin-code routed`, balance: 28450000 },
+        { id: "digital", name: "Digital Self-Cure", kind: "Low/Med-Risk Â· Capped SMS & Email PayLinks", balance: 19200000 },
+        { id: "settled", name: "Settled & Confirmed", kind: "Razorpay webhook verified Â· Receipt RIQ-...", balance: 14850000 },
       ]}
       activity={[
-        { id: "r1", date: "Dec 06", text: `Payment webhook settled · ${BACKEND_CONTRACT_SPEC.channels.receiptFormatExample}`, account: "Digital Self-Cure", amount: 185000, status: "Settled" },
-        { id: "r2", date: "Dec 06", text: "GPS field visit synced · Pune Shivajinagar (sync_agent_batch)", account: "Field Recovery", amount: 420000, status: "Settled" },
+        { id: "r1", date: "Dec 06", text: `Payment webhook settled Â· ${BACKEND_CONTRACT_SPEC.channels.receiptFormatExample}`, account: "Digital Self-Cure", amount: 185000, status: "Settled" },
+        { id: "r2", date: "Dec 06", text: "GPS field visit synced Â· Pune Shivajinagar (sync_agent_batch)", account: "Field Recovery", amount: 420000, status: "Settled" },
         { id: "r3", date: "Dec 05", text: "Broken Promise-to-Pay escalated to L2 Branch", account: "Field Recovery", amount: -310000, status: "Pending" },
-        { id: "r4", date: "Dec 05", text: "Marathi voice note transcribed · Sarvam STT (PTP Dec 10)", account: "Field Recovery", amount: 95000, status: "Scheduled" },
+        { id: "r4", date: "Dec 05", text: "Marathi voice note transcribed Â· Sarvam STT (PTP Dec 10)", account: "Field Recovery", amount: 95000, status: "Scheduled" },
         { id: "r5", date: "Dec 05", text: `Batch #Q5-204 deduplicated (${BACKEND_CONTRACT_SPEC.demoDataset.totalCases} demo cases)`, account: "Digital Self-Cure", amount: 1250000, status: "Settled" },
       ]}
       benefits={{
@@ -62,7 +62,7 @@ export default function App() {
           },
           {
             title: "Field Enablement, GPS Check-In & Digital Self-Cure",
-            text: "Equips agents with an offline IndexedDB worklist (sync_agent_batch up to 200 items within 72h), GPS check-ins, and 5-language Sarvam speech-to-text notes—while capped SMS & email payment links resolve lower-risk cases.",
+            text: "Equips agents with an offline IndexedDB worklist (sync_agent_batch up to 200 items within 72h), GPS check-ins, and 5-language Sarvam speech-to-text notesâ€”while capped SMS & email payment links resolve lower-risk cases.",
           },
           {
             title: "Manager, Executive & State Sentiment Visibility",
@@ -76,8 +76,8 @@ export default function App() {
         perBank: 5e5,
         items: [
           { title: "Case Deduplication", text: "One shared record per account" },
-          { title: "Offline Batch Sync", text: "72h window · up to 200 items" },
-          { title: "IST Contact Rules", text: "Allowed 08:00-19:00 IST · 3/day cap" },
+          { title: "Offline Batch Sync", text: "72h window Â· up to 200 items" },
+          { title: "IST Contact Rules", text: "Allowed 08:00-19:00 IST Â· 3/day cap" },
           { title: "Webhook Receipts", text: "Confirmed only via gateway" },
         ],
       }}
@@ -92,7 +92,7 @@ export default function App() {
           "L1/Executive risk weight learning loop (propose_risk_weights & review_weight_proposal)",
         ],
         addon: {
-          title: "System Architecture: Split Vite Landing + Next.js Operations Portal · Supabase PostgreSQL 17",
+          title: "System Architecture: Split Vite Landing + Next.js Operations Portal Â· Supabase PostgreSQL 17",
           text: "Backed by Postgres 17 RLS, verify_audit_chain() hash-chained audit logs, Sarvam multilingual STT, and shared typed contracts across every recovery track.",
         },
         annual: 1800,
@@ -141,7 +141,7 @@ export default function App() {
         link: { label: "Explore system & market landscape", href: "#resources" },
       }}
       resources={{
-        title: "*Team Aether* · Quasar 5.0\nArchitecture, Market & Impact",
+        title: "*Team Aether* Â· Quasar 5.0\nArchitecture, Market & Impact",
         items: [
           { title: "One shared case record across Borrower, Agent, Manager & Exec", tag: "Core Architecture", art: "dashboard" },
           { title: "City & State Repayment Sentiment Index (Positive vs Negative)", tag: "Analytics", art: "report" },
@@ -181,14 +181,15 @@ export default function App() {
           {
             title: "Quasar 5.0",
             links: [
-              { label: "PS-001 · FinTech", href: "#faq" },
+              { label: "PS-001 Â· FinTech", href: "#faq" },
               { label: "VPPCOE & VA", href: "#resources" },
               { label: "Business Model", href: "#pricing" },
             ],
           },
         ],
-        legal: `RecoverIQ — Built by Team Aether for Quasar 5.0 Hackathon (VPPCOE & VA). Showcases ${BACKEND_CONTRACT_SPEC.demoDataset.totalCases} simulated cases across ${BACKEND_CONTRACT_SPEC.demoDataset.citiesSummary}; staff operations run in the linked RecoverIQ Operations Portal.`,
+        legal: `RecoverIQ â€” Built by Team Aether for Quasar 5.0 Hackathon (VPPCOE & VA). Showcases ${BACKEND_CONTRACT_SPEC.demoDataset.totalCases} simulated cases across ${BACKEND_CONTRACT_SPEC.demoDataset.citiesSummary}; staff operations run in the linked RecoverIQ Operations Portal.`,
       }}
     />
   )
 }
+

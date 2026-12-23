@@ -47,15 +47,15 @@ async function reset() {
   await db.from("case_events").delete().not("event_type", "in", "(case_created,allocated,risk_scored,reassigned)");
   await db.from("cases").update({ status: "assigned", contact_attempts: 0, amount_recovered: 0 }).not("assigned_agent_id", "is", null);
   await db.from("cases").update({ status: "new", contact_attempts: 0, amount_recovered: 0 }).is("assigned_agent_id", null);
-  await db.from("config").delete().in("key", ["demo_data", "demo_activity_seeded"]);
+  await db.from("config").delete().in("key", ["demo_data", "demo_activity_seeded", "demo_chart_seed"]);
   console.log("score_cases", (await rpc("score_cases")).data);
   console.log("Demo activity removed.");
 }
 
 async function main() {
   if (RESET) return reset();
-  const seeded = await db.from("config").select("key").eq("key", "demo_activity_seeded").maybeSingle();
-  if (seeded.data) { console.log("Already seeded. Run with --reset --yes first."); return; }
+  const seeded = await db.from("config").select("key").in("key", ["demo_activity_seeded", "demo_chart_seed"]).limit(1).maybeSingle().throwOnError();
+  if (seeded.data) { console.log("Demo activity is already present. Skipping to avoid duplicate records."); return; }
 
   const { data: cases } = await db.from("cases").select("id,channel,assigned_agent_id,borrower_id,overdue_amount").limit(1000);
   const { data: bors } = await db.from("borrowers").select("id,state,preferred_language").limit(1000);

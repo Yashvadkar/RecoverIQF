@@ -1,129 +1,47 @@
-import { Clock, FileCheck2, ShieldCheck } from "lucide-react";
-import { FadeIn } from "@/components/motion/primitives";
+import { RevealText } from "@/components/ui/reveal-text";
+import { VaultLogo } from "@/components/ui/vault-logo";
+import { ArrowLeft, ShieldCheck, LockKeyhole } from "lucide-react";
 import { LoginHero3D } from "@/components/three/login-hero";
-import { RecoverIQLogo } from "@/components/ui/logo";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { LoginForm } from "./login-form";
+import styles from "./login.module.css";
 
-interface LoginPageProps {
+export default async function LoginPage({
+  searchParams,
+}: {
   searchParams: Promise<{ error?: string }>;
-}
-
-const PILLARS = [
-  {
-    icon: Clock,
-    title: "Fair-practice contact windows",
-    detail:
-      "Calls and field visits are enforced between 08:00 and 19:00 IST with daily per-case caps.",
-  },
-  {
-    icon: FileCheck2,
-    title: "One case, one audit trail",
-    detail:
-      "Field check-ins, voice notes, promises, disputes, and payment receipts stay in one timeline.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Role-scoped data access",
-    detail:
-      "Agents, branch managers, regional leads, and executives see only their authorized scope.",
-  },
-] as const;
-
-export default async function LoginPage({ searchParams }: LoginPageProps) {
+}) {
   const params = await searchParams;
-  const initialError =
-    params.error === "no-access"
-      ? "Your account does not have active access. Contact your administrator."
-      : undefined;
+  const initialError = params.error === "no-access"
+    ? "Your account does not have active access. Contact your administrator."
+    : undefined;
+  const home = process.env.NEXT_PUBLIC_LANDING_URL ||
+    (process.env.NODE_ENV === "development" ? "http://localhost:5173/" : "/");
 
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-[1.05fr_1fr]">
-      {/* Desktop institutional panel */}
-      <aside className="hidden flex-col justify-between border-r border-sidebar-border bg-sidebar p-10 text-sidebar-foreground lg:flex">
-        <div className="flex items-center gap-3">
-          <RecoverIQLogo
-            markClassName="size-8 text-sidebar-primary"
-            textClassName="text-xl text-sidebar-foreground"
-          />
-        </div>
-
-        <FadeIn className="my-auto max-w-md space-y-8 py-8">
-          <div className="space-y-3">
-            <p className="label-caps text-sidebar-primary">
-              Field &amp; Portfolio Platform
-            </p>
-            <h1 className="text-page-heading text-sidebar-foreground">
-              One case. One trail. Full visibility.
-            </h1>
-            <p className="text-body-sm text-sidebar-foreground/80">
-              Built for compliant field recovery, branch oversight, and
-              auditable portfolio governance.
-            </p>
-          </div>
-
-          <ul className="space-y-5">
-            {PILLARS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.title} className="flex items-start gap-3.5">
-                  <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-sidebar-border bg-sidebar-accent text-sidebar-primary">
-                    <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-sidebar-foreground">
-                      {item.title}
-                    </p>
-                    <p className="mt-0.5 text-body-sm text-sidebar-foreground/75">
-                      {item.detail}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-
+    <div className={styles.page}>
+      <header>
+        <a href={home} className={styles.brand}><VaultLogo /></a>
+        <a href={home}><ArrowLeft size={16} /> Back to home</a>
+      </header>
+      <main>
+        <section className={styles.panel} aria-label="Portfolio preview">
+          <h2>
+            <RevealText text="One portfolio." tone="plain" />
+            <br />
+            <em><RevealText text="A clearer view." tone="light" delay={145} /></em>
+          </h2>
+          <p>Follow field visits, payment links and confirmed recoveries in one case timeline.</p>
           <LoginHero3D />
-        </FadeIn>
-
-        <p className="text-caption text-sidebar-foreground/65">
-          Authorized personnel only. Session activity is recorded in the audit log.
-        </p>
-      </aside>
-
-      {/* Sign-in workspace */}
-      <main className="flex flex-col items-center justify-center p-4 sm:p-8">
-        <FadeIn className="w-full max-w-sm">
-          <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-            <RecoverIQLogo
-              markClassName="size-8 text-primary"
-              textClassName="text-title text-foreground"
-            />
-          </div>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Sign in</CardTitle>
-              <CardDescription>
-                Use your bank-issued credentials to continue.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <LoginForm initialError={initialError} />
-            </CardContent>
-          </Card>
-
-          <p className="mt-4 text-center text-caption text-muted-foreground lg:hidden">
-            Authorized personnel only. All activity is logged.
-          </p>
-        </FadeIn>
+        </section>
+        <section className={styles.form}>
+          <div className={styles.tag}><LockKeyhole size={15} /> Staff portal</div>
+          <h1><RevealText text="Welcome back" delay={80} /></h1>
+          <p>Sign in with your bank-issued credentials.</p>
+          <LoginForm initialError={initialError} />
+          <small><ShieldCheck size={19} /> Access is limited to your assigned role.</small>
+        </section>
       </main>
+      <footer><span>RecoverIQ • Staff access only</span><span>Session activity is logged for audit purposes.</span></footer>
     </div>
   );
 }

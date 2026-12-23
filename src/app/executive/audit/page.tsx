@@ -25,15 +25,15 @@ interface ExecutiveAuditPageProps {
 export default async function ExecutiveAuditPage({
   searchParams,
 }: ExecutiveAuditPageProps) {
-  const [profile, params, demoMode] = await Promise.all([
-    requireRole("executive"),
-    searchParams,
-    getDemoModeFlag(),
-  ]);
-
+  const params = await searchParams;
   const rawPage = getSingleParam(params, "page");
-  const { rows, totalCount, page, pageSize } =
-    await getExecutiveAuditLog(rawPage);
+
+  const [profile, demoMode, { rows, totalCount, page, pageSize }] =
+    await Promise.all([
+      requireRole("executive"),
+      getDemoModeFlag(),
+      getExecutiveAuditLog(rawPage),
+    ]);
 
   return (
     <RoleShell

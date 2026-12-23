@@ -26,6 +26,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   turbopack: { root: path.resolve(__dirname) },
   poweredByHeader: false,
   async headers() {

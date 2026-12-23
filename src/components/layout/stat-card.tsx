@@ -1,5 +1,6 @@
 import { type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { RollingValue } from "@/components/motion/primitives";
 import { cn } from "@/lib/utils";
 
 export interface StatCardProps {
@@ -32,7 +33,9 @@ export function StatCard({
           </div>
         ) : null}
       </div>
-      <div className="text-kpi text-foreground tabular-nums">{value}</div>
+      <div className="text-kpi text-foreground tabular-nums">
+        {typeof value === "number" || typeof value === "string" ? <RollingValue text={String(value)} /> : value}
+      </div>
       {hint ? (
         <p className="text-caption text-muted-foreground">{hint}</p>
       ) : null}

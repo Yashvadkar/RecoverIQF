@@ -13,14 +13,24 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { MotionPlot, depthBar } from "@/components/charts/motion-plot";
+import {
+  CHART_AXIS_TICK,
+  CHART_GRID_PROPS,
+  ChartGradientDefs,
+  StyledChartTooltip,
+  formatINRCompact,
+} from "@/components/charts/chart-theme";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import { useMounted } from "@/hooks/use-mounted";
 import type {
-  CollectionsByDayRow,
   DashboardAgeingRow,
 } from "@/features/executive/queries";
-import { formatDateIST, formatINR } from "@/lib/format";
+import { formatINR } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+type AgeingMetric = "amount" | "count";
 
 const BUCKET_COLORS = ["#163329", "#2D5A47", "#526438", "#748854", "#9A7B2C"];
 
@@ -98,10 +108,8 @@ function InstitutionalTooltip({
 
 export function OverviewCharts({
   ageing,
-  collections,
 }: {
   ageing: DashboardAgeingRow[];
-  collections: CollectionsByDayRow[];
 }) {
   const [ageingMetric, setAgeingMetric] = React.useState<"amount" | "cases">(
     "amount"

@@ -1,0 +1,39 @@
+.ink { --highlight: #796521; --shine: #175f56; }
+.light { --highlight: #efd88c; --shine: #fff9de; }
+.plain { color: inherit; }
+.word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  vertical-align: baseline;
+}
+:is(.ink,.light) .word:last-child { color: var(--highlight); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    animation: rise .58s cubic-bezier(.2,.78,.18,1) backwards;
+  }
+  @supports (background-clip: text) {
+    @media (forced-colors: none) {
+      :is(.ink,.light) .word:last-child {
+        animation-name: rise, sweep;
+        animation-duration: .58s, 1.12s;
+        animation-timing-function: cubic-bezier(.2,.78,.18,1), ease-in-out;
+      }
+    }
+  }
+}
+@keyframes rise {
+  from { translate: 0 .39em; clip-path: inset(-10% -6% 96%); }
+  to { translate: 0 0; clip-path: inset(-15% -6% -20%); }
+}
+@keyframes sweep {
+  0%, 100% {
+    color: transparent;
+    background-image: linear-gradient(105deg, var(--highlight) 32%, var(--shine) 50%, var(--highlight) 68%);
+    background-size: 360% 100%;
+    background-clip: text;
+  }
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}

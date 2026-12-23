@@ -1319,7 +1319,7 @@ export type Database = {
         Row: {
           case_id: string
           created_at: string
-          created_by: string
+          created_by: string | null
           id: string
           promised_amount: number
           promised_date: string
@@ -1330,7 +1330,7 @@ export type Database = {
         Insert: {
           case_id: string
           created_at?: string
-          created_by: string
+          created_by: string | null
           id?: string
           promised_amount: number
           promised_date: string
@@ -1340,7 +1340,7 @@ export type Database = {
         Update: {
           case_id?: string
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           id?: string
           promised_amount?: number
           promised_date?: string
@@ -2264,6 +2264,7 @@ export type Database = {
         Returns: string
       }
       portal_messages: { Args: { p_session_hash: string }; Returns: Json }
+      record_borrower_action: { Args: { p_case: string; p_action: string; p_date?: string; p_amount?: number; p_reason?: string }; Returns: undefined }
       portal_pay_context: { Args: { p_session_hash: string }; Returns: Json }
       portal_payments: { Args: { p_session_hash: string }; Returns: Json }
       portal_purge_case: { Args: { p_case_id: string }; Returns: undefined }

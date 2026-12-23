@@ -17,6 +17,7 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
+import { BorrowerUpdates } from "./borrower-updates";
 import { signOut } from "@/app/login/actions";
 import { AppShell, type NavItem } from "@/components/ui/app-shell";
 import { clearOfflineStore } from "@/lib/offline/db";
@@ -94,6 +95,7 @@ export function RoleShell({
       statusSlot={statusSlot}
       onSignOut={handleSignOut}
     >
+      <BorrowerUpdates demo={demoMode} />
       {children}
     </AppShell>
   );

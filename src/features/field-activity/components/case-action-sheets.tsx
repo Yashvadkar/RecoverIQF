@@ -524,7 +524,7 @@ export function CaseActionSheets({
               </p>
             ) : null}
             <SheetFooter>
-              <Button type="submit" size="field" disabled={submitting || !coords}>
+              <Button type="submit" size="field" aria-busy={submitting} disabled={submitting || !coords}>
                 {submitting ? "Saving..." : "Save check-in"}
               </Button>
             </SheetFooter>
@@ -563,7 +563,7 @@ export function CaseActionSheets({
               </p>
             ) : null}
             <SheetFooter>
-              <Button type="submit" size="field" disabled={submitting}>
+              <Button type="submit" size="field" aria-busy={submitting} disabled={submitting}>
                 {submitting ? "Saving..." : "Save call log"}
               </Button>
             </SheetFooter>
@@ -606,7 +606,7 @@ export function CaseActionSheets({
               </p>
             ) : null}
             <SheetFooter>
-              <Button type="submit" size="field" disabled={submitting}>
+              <Button type="submit" size="field" aria-busy={submitting} disabled={submitting}>
                 {submitting ? "Saving..." : "Save note"}
               </Button>
             </SheetFooter>
@@ -646,7 +646,7 @@ export function CaseActionSheets({
               </p>
             ) : null}
             <SheetFooter>
-              <Button type="submit" size="field" disabled={submitting}>
+              <Button type="submit" size="field" aria-busy={submitting} disabled={submitting}>
                 {submitting ? "Saving..." : "Save promise"}
               </Button>
             </SheetFooter>
@@ -677,7 +677,7 @@ export function CaseActionSheets({
               </p>
             ) : null}
             <SheetFooter>
-              <Button type="submit" size="field" variant="destructive" disabled={submitting}>
+              <Button type="submit" size="field" variant="destructive" aria-busy={submitting} disabled={submitting}>
                 {submitting ? "Submitting..." : "Raise dispute"}
               </Button>
             </SheetFooter>
