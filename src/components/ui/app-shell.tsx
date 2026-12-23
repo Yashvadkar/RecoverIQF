@@ -10,8 +10,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DemoDataBadge } from "@/components/ui/demo-badge";
-import styles from "./staff.module.css";
-import { VaultLogo } from "./vault-logo";
+import { IstWindowBadge } from "@/components/ui/ist-window-badge";
+import { RecoverIQLogo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
@@ -231,42 +231,9 @@ export function AppShell({
         </nav>
 
         <div className="border-t border-sidebar-border p-3">
-          {windowState ? (
-            !collapsed ? (
-              <div
-                data-testid="sidebar-contact-window"
-                className="mb-2.5 flex items-center justify-between gap-2 rounded-md border border-sidebar-border bg-sidebar-accent/50 px-2.5 py-1.5 text-caption"
-              >
-                <span className="inline-flex items-center gap-1.5 font-medium text-sidebar-foreground">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "size-2 shrink-0 rounded-full",
-                      isWindowOpen ? "bg-emerald-400" : "bg-amber-400"
-                    )}
-                  />
-                  {isWindowOpen ? "Window Open" : "Window Closed"}
-                </span>
-                <span className="font-mono tabular-nums text-sidebar-foreground/75">
-                  {istTime} IST
-                </span>
-              </div>
-            ) : (
-              <div
-                data-testid="sidebar-contact-window"
-                title={`${isWindowOpen ? "Window Open" : "Window Closed"} · ${istTime} IST`}
-                className="mb-2 flex justify-center"
-              >
-                <span
-                  aria-label={`${isWindowOpen ? "Window Open" : "Window Closed"} at ${istTime} IST`}
-                  className={cn(
-                    "size-2.5 rounded-full",
-                    isWindowOpen ? "bg-emerald-400" : "bg-amber-400"
-                  )}
-                />
-              </div>
-            )
-          ) : null}
+          <div className="mb-2.5">
+            <IstWindowBadge compact={collapsed} />
+          </div>
           {!collapsed ? (
             <div className="mb-2 flex flex-col gap-1 px-1">
               <div className="flex items-center justify-between gap-2">

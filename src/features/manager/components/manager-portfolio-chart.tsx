@@ -6,11 +6,11 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { MotionPlot, depthBar } from "@/components/charts/motion-plot";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useMounted } from "@/hooks/use-mounted";
 
@@ -20,7 +20,7 @@ interface ManagerPortfolioChartProps {
   escalatedCases: number;
 }
 
-const COLORS = ["var(--chart-1)", "var(--chart-3)", "var(--chart-2)"];
+const COLORS = ["#163329", "#526438", "#9A7B2C"];
 
 export function ManagerPortfolioChart({
   openCases,
@@ -48,7 +48,7 @@ export function ManagerPortfolioChart({
           <div className="h-52 w-full animate-pulse rounded-lg bg-muted/50" />
         ) : (
           <div className="h-52 w-full">
-            <MotionPlot>
+            <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
                 margin={{ top: 10, right: 16, left: 0, bottom: 4 }}
@@ -81,9 +81,10 @@ export function ManagerPortfolioChart({
                     fontSize: "12px",
                   }}
                 />
-                <Bar {...depthBar}
+                <Bar
                   dataKey="count"
                   name="Cases"
+                  radius={[6, 6, 0, 0]}
                   maxBarSize={64}
                 >
                   {data.map((entry, idx) => (
@@ -91,7 +92,7 @@ export function ManagerPortfolioChart({
                   ))}
                 </Bar>
               </BarChart>
-            </MotionPlot>
+            </ResponsiveContainer>
           </div>
         )}
       </CardContent>

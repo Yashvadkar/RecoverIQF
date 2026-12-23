@@ -56,7 +56,13 @@ export default async function AgentProgressPage() {
           />
         </div>
 
-        <AgentProgressCharts performance={performance} />
+        <AgentProgressCharts
+          recoveredAmount={performance?.recovered_amount ?? 0}
+          paidCases={performance?.paid_cases ?? 0}
+          activeCases={performance?.active_cases ?? 0}
+          visits30d={performance?.visits_30d ?? 0}
+          calls30d={performance?.calls_30d ?? 0}
+        />
 
         <Card>
           <CardHeader>

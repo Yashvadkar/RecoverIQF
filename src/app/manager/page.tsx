@@ -99,12 +99,6 @@ export default async function ManagerPage({ searchParams }: ManagerPageProps) {
           escalatedCases={kpis?.escalated_cases ?? 0}
         />
 
-        <Suspense fallback={<p role="status">Loading collections...</p>}>
-          <Collections scope={roleLabel} />
-        </Suspense>
-
-        {demoMode && <RecoveryMap />}
-
         <WorklistFiltersBar
           basePath="/manager"
           currentParams={params}

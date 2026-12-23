@@ -41,6 +41,7 @@ import {
 } from "@/features/cases/schemas";
 import { getContactAvailability } from "@/features/cases/contact-rules";
 import { useRealtimeTable } from "@/hooks/use-realtime-table";
+import { checkCollectAmount } from "@/lib/collect-limit";
 import { formatINR } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { VoiceRecorderSheet } from "./voice-recorder-sheet";
@@ -113,8 +114,9 @@ export function CaseActionSheets({
 
   // Payment state
   const [payAmount, setPayAmount] = React.useState<string>(
-    String(Math.max(1, Math.round(amountRemaining)))
+    String(amountRemaining)
   );
+  const payLimitCheck = checkCollectAmount(Number(payAmount), amountRemaining);
   const [paymentLink, setPaymentLink] = React.useState<{
     shortUrl: string;
     qrDataUrl: string;
@@ -695,22 +697,40 @@ export function CaseActionSheets({
 
           {!paymentLink ? (
             <form onSubmit={handlePaymentSubmit} className="space-y-4">
-              <InputField
-                label="Amount (INR)"
-                type="number"
-                min={1}
-                max={Math.ceil(amountRemaining)}
-                value={payAmount}
-                onChange={(e) => setPayAmount(e.target.value)}
-                required
-              />
-              {formError ? (
+              <div className="flex items-end gap-3">
+                <div className="flex-1">
+                  <InputField
+                    label="Amount (INR)"
+                    type="number"
+                    min={1}
+                    max={amountRemaining}
+                    value={payAmount}
+                    onChange={(e) => {
+                      setFormError(null);
+                      setPayAmount(e.target.value);
+                    }}
+                    required
+                  />
+                </div>
+                <span className="pb-2 text-sm text-muted-foreground whitespace-nowrap">
+                  Remaining: Rs {amountRemaining}
+                </span>
+              </div>
+              {!payLimitCheck.ok ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {payLimitCheck.error}
+                </p>
+              ) : formError ? (
                 <p role="alert" className="text-sm text-destructive">
                   {formError}
                 </p>
               ) : null}
               <SheetFooter>
-                <Button type="submit" size="field" aria-busy={submitting} disabled={submitting}>
+                <Button
+                  type="submit"
+                  size="field"
+                  disabled={submitting || !payLimitCheck.ok}
+                >
                   {submitting ? "Creating link..." : "Generate payment QR"}
                 </Button>
               </SheetFooter>

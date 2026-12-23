@@ -582,30 +582,32 @@ function resolvePalette(p?: TtlPaletteName | TtlPaletteInput): TtlPalette {
 
 const useIso = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect
 
+function subscribeMedia(query: string, cb: () => void) {
+  if (typeof window === "undefined") return () => {}
+  const mq = window.matchMedia(query)
+  mq.addEventListener("change", cb)
+  return () => mq.removeEventListener("change", cb)
+}
+
+function getMediaSnapshot(query: string) {
+  if (typeof window === "undefined") return false
+  return Boolean(window.matchMedia?.(query).matches)
+}
+
 function useReduced() {
-  // Always start false so SSR and initial client hydration match before syncing media query.
-  const [reduced, setReduced] = React.useState(false)
-  React.useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const on = () => setReduced(mq.matches)
-    on()
-    mq.addEventListener("change", on)
-    return () => mq.removeEventListener("change", on)
-  }, [])
-  return reduced
+  return React.useSyncExternalStore(
+    (cb) => subscribeMedia("(prefers-reduced-motion: reduce)", cb),
+    () => getMediaSnapshot("(prefers-reduced-motion: reduce)"),
+    () => false,
+  )
 }
 
 function useWide() {
-  // Always start false so SSR and initial client hydration match before activating desktop corridor.
-  const [wide, setWide] = React.useState(false)
-  React.useEffect(() => {
-    const mq = window.matchMedia("(min-width: 900px)")
-    const on = () => setWide(mq.matches)
-    on()
-    mq.addEventListener("change", on)
-    return () => mq.removeEventListener("change", on)
-  }, [])
-  return wide
+  return React.useSyncExternalStore(
+    (cb) => subscribeMedia("(min-width: 900px)", cb),
+    () => getMediaSnapshot("(min-width: 900px)"),
+    () => false,
+  )
 }
 
 /** Eases every number in `target` toward its new value; lands at once under reduced motion. */
@@ -645,8 +647,8 @@ function useSeen(ref: { current: Element | null }, margin = "0px 0px -12% 0px") 
     const el = ref.current
     if (!el || seen) return
     if (typeof IntersectionObserver === "undefined") {
-      setSeen(true)
-      return
+      const t = setTimeout(() => setSeen(true), 0)
+      return () => clearTimeout(t)
     }
     const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setSeen(true), { rootMargin: margin })
     io.observe(el)
@@ -1260,21 +1262,16 @@ const SETUP_ITEMS = [
 ]
 
 function SceneSetup({ active, reduced }: { active: boolean; reduced: boolean }) {
-  const [done, setDone] = React.useState(reduced ? SETUP_ITEMS.length : 0)
+  const [done, setDone] = React.useState(0)
   const [run, setRun] = React.useState(0)
   const [off, setOff] = React.useState([] as number[])
   React.useEffect(() => {
-    if (!active) return
-    if (reduced) {
-      setDone(SETUP_ITEMS.length)
-      return
-    }
-    setDone(0)
-    setOff([])
+    if (!active || reduced) return
     const ts = SETUP_ITEMS.map((_, i) => setTimeout(() => setDone(i + 1), 520 + i * 560))
     return () => ts.forEach(clearTimeout)
   }, [active, run, reduced])
-  const ready = SETUP_ITEMS.filter((_, i) => i < done && !off.includes(i)).length
+  const effectiveDone = reduced ? SETUP_ITEMS.length : done
+  const ready = SETUP_ITEMS.filter((_, i) => i < effectiveDone && !off.includes(i)).length
   return (
     <div className="ttl-scene ttl-scene-setup">
       <div className="ttl-setup-card">
@@ -1283,16 +1280,24 @@ function SceneSetup({ active, reduced }: { active: boolean; reduced: boolean }) 
             <b>Case intake</b>
             <small>Batch #Q5-204 · {BACKEND_CONTRACT_SPEC.demoDataset.totalCases} demo cases</small>
           </span>
-          <button type="button" className="ttl-btn ttl-btn-dark ttl-btn-sm" onClick={() => setRun((r) => r + 1)}>
+          <button
+            type="button"
+            className="ttl-btn ttl-btn-dark ttl-btn-sm"
+            onClick={() => {
+              setDone(0)
+              setOff([])
+              setRun((r) => r + 1)
+            }}
+          >
             Score batch <Icon d={I.plus} size={14} />
           </button>
         </div>
         <ul className="ttl-setup-list">
           {SETUP_ITEMS.map((t, i) => {
-            const on = i < done && !off.includes(i)
+            const on = i < effectiveDone && !off.includes(i)
             return (
               <li key={t}>
-                <button type="button" data-on={on || undefined} data-last={i === SETUP_ITEMS.length - 1 || undefined} onClick={() => (i < done ? setOff((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i])) : setDone(i + 1))}>
+                <button type="button" data-on={on || undefined} data-last={i === SETUP_ITEMS.length - 1 || undefined} onClick={() => (i < effectiveDone ? setOff((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i])) : setDone(i + 1))}>
                   <span className="ttl-setup-ic">{i === 0 ? <Icon d={I.vault} size={15} /> : i === 1 ? <Icon d={I.shield} size={15} /> : i === 2 ? <Icon d={I.network} size={15} /> : <Icon d={I.swap} size={15} />}</span>
                   {t}
                   <span className="ttl-tick">
@@ -1312,7 +1317,7 @@ function SceneSetup({ active, reduced }: { active: boolean; reduced: boolean }) 
           </span>
           <span>{ready === SETUP_ITEMS.length ? "0.8s" : "…"}</span>
         </div>
-        <svg className="ttl-svg ttl-cursor" data-at={done >= SETUP_ITEMS.length - 1 ? "last" : undefined} data-click={done >= SETUP_ITEMS.length || undefined} width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <svg className="ttl-svg ttl-cursor" data-at={effectiveDone >= SETUP_ITEMS.length - 1 ? "last" : undefined} data-click={effectiveDone >= SETUP_ITEMS.length || undefined} width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 3l14 7.5-6.2 1.6L10 18.5z" fill="var(--ttl-ink)" stroke="var(--ttl-paper)" strokeWidth="1.4" strokeLinejoin="round" />
         </svg>
       </div>
@@ -1324,9 +1329,6 @@ function ScenePhone({ active, operating }: { active: boolean; operating: number 
   const [sheet, setSheet] = React.useState(false)
   const [days, setDays] = React.useState(5)
   const [state, setState] = React.useState("idle" as "idle" | "sending" | "sent")
-  React.useEffect(() => {
-    if (!active) setSheet(false)
-  }, [active])
   const send = () => {
     setState("sending")
     setTimeout(() => setState("sent"), 900)
@@ -1358,7 +1360,7 @@ function ScenePhone({ active, operating }: { active: boolean; operating: number 
           <button type="button" className="ttl-phone-btn" onClick={() => setSheet(true)}>
             {state === "sent" ? "Note saved ✓" : "Log borrower statement"}
           </button>
-          <div className="ttl-phone-sheet" data-open={sheet || undefined}>
+          <div className="ttl-phone-sheet" data-open={(active && sheet) || undefined}>
             <div className="ttl-phone-grip" />
             {state === "sent" ? (
               <div className="ttl-phone-sent">
@@ -1470,7 +1472,9 @@ const Coverage = React.memo(function Coverage({ title, limit, perBank, items, re
   const [deposit, setDeposit] = React.useState(clamp(40e6, min, max))
   const [latched, setLatched] = React.useState(false)
   React.useEffect(() => {
-    if (stationActive) setLatched(true)
+    if (!stationActive) return
+    const id = requestAnimationFrame(() => setLatched(true))
+    return () => cancelAnimationFrame(id)
   }, [stationActive])
   const ref = React.useRef(null as HTMLDivElement | null)
   const seen = useSeen(ref)
@@ -1683,9 +1687,12 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go, stationActive }:
   const cardRef = React.useRef(null as HTMLDivElement | null)
   React.useEffect(() => {
     if (!openSignal) return
-    setOpen(true)
+    const t0 = setTimeout(() => setOpen(true), 0)
     const t = setTimeout(() => inputRef.current?.focus({ preventScroll: true }), reduced ? 0 : 650)
-    return () => clearTimeout(t)
+    return () => {
+      clearTimeout(t0)
+      clearTimeout(t)
+    }
   }, [openSignal, reduced])
   React.useEffect(() => {
     const card = cardRef.current
@@ -1809,18 +1816,11 @@ function Dial() {
           const a = (i / ticks.length) * Math.PI * 2
           const long = i % 6 === 0
           const r1 = long ? 128 : 136
-          return (
-            <line
-              key={i}
-              x1={(160 + Math.cos(a) * r1).toFixed(2)}
-              y1={(160 + Math.sin(a) * r1).toFixed(2)}
-              x2={(160 + Math.cos(a) * 146).toFixed(2)}
-              y2={(160 + Math.sin(a) * 146).toFixed(2)}
-              stroke="var(--ttl-deep-ink)"
-              strokeOpacity={long ? 0.7 : 0.3}
-              strokeWidth={long ? 1.6 : 1}
-            />
-          )
+          const x1 = Number((160 + Math.cos(a) * r1).toFixed(3))
+          const y1 = Number((160 + Math.sin(a) * r1).toFixed(3))
+          const x2 = Number((160 + Math.cos(a) * 146).toFixed(3))
+          const y2 = Number((160 + Math.sin(a) * 146).toFixed(3))
+          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--ttl-deep-ink)" strokeOpacity={long ? 0.7 : 0.3} strokeWidth={long ? 1.6 : 1} />
         })}
       </g>
       <g className="ttl-dial-ring">
@@ -1966,7 +1966,10 @@ export default function TealTreasuryLanding({
   activeStationRef.current = activeStation
   const [ctaSignal, setCtaSignal] = React.useState(0)
   const accountsRef = React.useRef(accounts)
-  accountsRef.current = accounts
+  React.useEffect(() => {
+    activeStationRef.current = activeStation
+    accountsRef.current = accounts
+  }, [activeStation, accounts])
   const alive = React.useRef(true)
   React.useEffect(() => {
     alive.current = true
@@ -2783,7 +2786,9 @@ function StatTile({ s, reduced, active }: { s: TtlStat; reduced: boolean; active
   const seen = useSeen(ref)
   const [latched, setLatched] = React.useState(false)
   React.useEffect(() => {
-    if (active) setLatched(true)
+    if (!active) return
+    const id = requestAnimationFrame(() => setLatched(true))
+    return () => cancelAnimationFrame(id)
   }, [active])
   const triggered = active !== undefined ? latched : seen
   const [v] = useTween([triggered ? s.value : 0], reduced, 1600)
@@ -3540,26 +3545,18 @@ dialog.ttl-brief-dialog::backdrop{background:rgba(12,47,53,.48);backdrop-filter:
 }
 
 /* Unified merged opening stage (preview only when data-merged-hero="true") */
-.ttl-corridor-station.ttl-hero--merged{padding:14px 68px 14px 24px!important;align-items:flex-start!important}
-.ttl-merged-stage{max-width:1120px!important;display:grid;gap:10px;container:merged-hero / inline-size}
-.ttl-merged-masthead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;padding-bottom:4px}
-.ttl-merged-copy{display:grid;gap:4px;justify-items:start;text-align:left;min-width:0}
+.ttl-corridor-station.ttl-hero--merged{padding:84px 68px 24px 24px!important;align-items:center!important}
+.ttl-merged-stage{max-width:1160px!important;display:grid;gap:18px;container:merged-hero / inline-size}
+.ttl-merged-masthead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding-bottom:6px}
+.ttl-merged-copy{display:grid;gap:6px;justify-items:start;text-align:left;min-width:0}
 .ttl-merged-kicker{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--ttl-muted);font-variant-numeric:tabular-nums}
 .ttl-merged-dot{width:6px;height:6px;border-radius:50%;background:var(--ttl-good)}
-.ttl-h1--merged{font-size:clamp(1.35rem,.98rem + 1.15vw,1.88rem)!important;line-height:1.1!important;letter-spacing:-.035em!important;font-weight:400!important;text-align:left!important;text-wrap:balance;max-inline-size:38ch}
+.ttl-h1--merged{font-size:clamp(1.6rem,1.1rem + 1.4vw,2.25rem)!important;line-height:1.08!important;letter-spacing:-.035em!important;font-weight:400!important;text-align:left!important;text-wrap:balance;max-inline-size:38ch}
 .ttl-hero-text--merged{margin-top:0!important;max-width:68ch!important;font-size:.875rem!important;line-height:1.38!important;text-wrap:pretty;text-align:left}
 .ttl-merged-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;padding-bottom:2px}
 .ttl-walk-cue--inline{margin-top:0!important;height:36px}
 .ttl-merged-console-wrap{position:relative;display:grid;gap:8px;min-width:0}
-.ttl-device--merged{perspective:1400px;transform-style:preserve-3d}
-.ttl-device-bezel--merged{position:relative;border-radius:18px;padding:8px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(155deg,rgba(24,54,58,.96) 0%,rgba(12,30,33,.98) 55%,rgba(16,41,45,.96) 100%);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 -1px 0 rgba(0,0,0,.38) inset,0 0 0 1px rgba(16,41,45,.45),0 34px 68px -30px rgba(10,28,31,.56),0 16px 30px -20px rgba(10,28,31,.38);transform:perspective(1400px) rotateX(2deg) translateZ(0);transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s cubic-bezier(.22,1,.36,1)}
-.ttl-device-bezel--merged::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.02) 22%,transparent 48%,rgba(255,255,255,.04) 100%);opacity:.85;transition:opacity .24s ease}
-.ttl-device--merged:hover .ttl-device-bezel--merged,.ttl-device--merged:focus-within .ttl-device-bezel--merged{transform:perspective(1400px) rotateX(0deg) translateY(-2px) translateZ(0);box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 -1px 0 rgba(0,0,0,.4) inset,0 0 0 1px rgba(16,41,45,.5),0 42px 84px -32px rgba(10,28,31,.62),0 20px 36px -22px rgba(10,28,31,.42)}
-.ttl-device--merged:hover .ttl-device-bezel--merged::before,.ttl-device--merged:focus-within .ttl-device-bezel--merged::before{opacity:.45}
-.ttl-merged-console-wrap::before,.ttl-merged-console-wrap::after{content:"";position:absolute;width:10px;height:10px;pointer-events:none;border-color:rgba(16,41,45,.24);border-style:solid;border-width:0;z-index:2}
-.ttl-merged-console-wrap::before{top:-4px;left:-4px;border-top-width:1.5px;border-left-width:1.5px;border-top-left-radius:4px}
-.ttl-merged-console-wrap::after{top:-4px;right:-4px;border-top-width:1.5px;border-right-width:1.5px;border-top-right-radius:4px}
-@media (prefers-reduced-motion:reduce){.ttl-device-bezel--merged,.ttl-device-bezel--merged::before{transform:none!important;transition:none!important}}
+.ttl-device-bezel--merged{border-radius:20px;padding:8px;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 38px 76px -34px rgba(16,41,45,.46),0 18px 34px -24px rgba(16,41,45,.3)}
 .ttl-root[data-merged-hero="true"] .ttl-dash{height:clamp(490px,calc(100dvh - 245px),580px)}
 .ttl-root[data-merged-hero="true"] .ttl-side{padding:14px 10px}
 .ttl-root[data-merged-hero="true"] .ttl-side-brand{padding:2px 8px 10px}

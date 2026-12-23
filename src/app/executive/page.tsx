@@ -15,7 +15,7 @@ import { RecoveryMap } from "@/components/recovery-map";
 import { RoleShell } from "@/components/role-shell";
 import { getDemoModeFlag } from "@/features/cases/queries";
 import { OverviewCharts } from "@/features/executive/components/overview-charts";
-import { PortfolioFlowDiagram } from "@/features/executive/components/portfolio-flow-diagram";
+import { ExecutivePipelineDiagram } from "@/features/executive/components/pipeline-diagram";
 import { getExecutiveOverview } from "@/features/executive/queries";
 import { formatINR } from "@/lib/format";
 
@@ -110,15 +110,16 @@ export default async function ExecutivePage() {
           />
         </div>
 
-        <PortfolioFlowDiagram kpis={kpis} />
+        <ExecutivePipelineDiagram
+          totalCases={kpis?.total_cases ?? 0}
+          openCases={kpis?.open_cases ?? 0}
+          paidCases={kpis?.paid_cases ?? 0}
+          escalatedCases={kpis?.escalated_cases ?? 0}
+          disputeCases={kpis?.dispute_cases ?? 0}
+          openPromises={kpis?.open_promises ?? 0}
+        />
 
-        {demoMode && <RecoveryMap />}
-
-        <Suspense fallback={<p role="status">Loading collections...</p>}>
-          <Collections scope="Executive" />
-        </Suspense>
-
-        <OverviewCharts ageing={ageing} />
+        <OverviewCharts ageing={ageing} collections={collections} />
       </div>
     </RoleShell>
   );

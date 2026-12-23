@@ -161,19 +161,22 @@ async function main() {
     const w = origCfg as Record<string, number>;
     const bad101 = { ...w, dpd: (w.dpd ?? 0) + 1 };
     const ins1 = await admin.from("weight_proposals").insert({ current_weights: w, proposed_weights: bad101, metrics: {} }).select("id").single();
-    createdProposals.push(ins1.data!.id);
+    if (ins1.error || !ins1.data) {
+      throw new Error(`could not create the test weight proposal: ${ins1.error?.message ?? "no row returned"}`);
+    }
+    createdProposals.push(ins1.data.id);
     const second = await admin.from("weight_proposals").insert({ current_weights: w, proposed_weights: w, metrics: {} });
     check("only one proposal can be pending at a time", second.error?.code === "23505", second.error?.code ?? "no error");
     const rev = (c: SupabaseClient, id: string, d: string, note: string) => rpc(c, "review_weight_proposal", { p_id: id, p_decision: d, p_note: note });
-    check("an L2 manager cannot review proposals", (await rev(neha.client, ins1.data!.id, "approved", "no")).error?.code === "42501");
+    check("an L2 manager cannot review proposals", (await rev(neha.client, ins1.data.id, "approved", "no")).error?.code === "42501");
     check("an agent cannot propose weights", (await rpc(rahul.client, "propose_risk_weights")).error?.code === "42501");
-    check("a review note is required", !!(await rev(vikram.client, ins1.data!.id, "approved", "")).error);
-    const badApprove = await rev(vikram.client, ins1.data!.id, "approved", "testing a bad sum");
+    check("a review note is required", !!(await rev(vikram.client, ins1.data.id, "approved", "")).error);
+    const badApprove = await rev(vikram.client, ins1.data.id, "approved", "testing a bad sum");
     check("weights that do not sum to 100 cannot be approved", /sum to 100/.test(badApprove.error?.message ?? ""), badApprove.error?.message ?? "no error");
     const unchanged = (await admin.from("config").select("value").eq("key", "risk_weights").single()).data!.value;
     check("a failed approval leaves the weights unchanged", JSON.stringify(unchanged) === JSON.stringify(w));
-    const rej = await rev(vikram.client, ins1.data!.id, "rejected", "Not enough evidence");
-    const rejRow = await admin.from("weight_proposals").select("status,review_note,reviewed_by").eq("id", ins1.data!.id).single();
+    const rej = await rev(vikram.client, ins1.data.id, "rejected", "Not enough evidence");
+    const rejRow = await admin.from("weight_proposals").select("status,review_note,reviewed_by").eq("id", ins1.data.id).single();
     check("a manager can reject with a note", !rej.error && rejRow.data?.status === "rejected" && rejRow.data.reviewed_by === vikram.id, rej.error?.message ?? "");
 
     const prop = (await rpc(admin, "propose_risk_weights")).data as { result: string; proposal_id?: string };

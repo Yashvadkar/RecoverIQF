@@ -56,6 +56,7 @@ export default async function ExecutiveSentimentPage() {
         <SentimentChart states={states} cities={cities} />
         <section className="space-y-3">
           <h2 className="text-title text-foreground">By state (keyword-based)</h2>
+          <SentimentChart states={states} />
           {states.length === 0 ? (
             <EmptyState
               icon={MessageSquareText}

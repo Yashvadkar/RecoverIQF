@@ -48,8 +48,6 @@ export function resolvePortalTargets(env?: {
 }
 
 export const PORTAL_TARGETS = resolvePortalTargets({
-  portalUrl:
-    typeof process !== "undefined" ? process.env.NEXT_PUBLIC_PORTAL_URL : undefined,
-  portalKind:
-    typeof process !== "undefined" ? process.env.NEXT_PUBLIC_PORTAL_KIND : undefined,
+  portalUrl: process.env.NEXT_PUBLIC_PORTAL_URL ?? "",
+  portalKind: process.env.NEXT_PUBLIC_PORTAL_KIND ?? "nextjs",
 })

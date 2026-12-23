@@ -33,7 +33,7 @@ export function AssistanceWorklistSection() {
   const [items, setItems] = React.useState<AssistanceItem[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [notes, setNotes] = React.useState<Record<string, string>>({});
-  const [pendingAction, setPendingAction] = React.useState<{ id: string; action: string } | null>(null);
+  const [busyId, setBusyId] = React.useState<string | null>(null);
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -81,7 +81,7 @@ export function AssistanceWorklistSection() {
       });
       return;
     }
-    setPendingAction({ id, action: status });
+    setBusyId(id);
     try {
       const supabase = createClient();
       const { error } = await supabase.rpc(
@@ -99,7 +99,7 @@ export function AssistanceWorklistSection() {
       toast({ tone: "success", title: `Request marked ${status.replaceAll("_", " ")}` });
       await load();
     } finally {
-      setPendingAction(null);
+      setBusyId(null);
     }
   }
 
@@ -173,7 +173,7 @@ export function AssistanceWorklistSection() {
                           <Button
                             size="sm"
                             variant="secondary"
-                            aria-busy={pendingAction?.id === item.id && pendingAction.action === "in_progress"} disabled={pendingAction?.id === item.id}
+                            disabled={busyId === item.id}
                             onClick={() => handleResolve(item.id, "in_progress")}
                           >
                             Mark in progress
@@ -181,7 +181,7 @@ export function AssistanceWorklistSection() {
                         ) : null}
                         <Button
                           size="sm"
-                          aria-busy={pendingAction?.id === item.id && pendingAction.action === "resolved"} disabled={pendingAction?.id === item.id}
+                          disabled={busyId === item.id}
                           onClick={() => handleResolve(item.id, "resolved")}
                         >
                           Resolve
@@ -189,7 +189,7 @@ export function AssistanceWorklistSection() {
                         <Button
                           size="sm"
                           variant="outline"
-                          aria-busy={pendingAction?.id === item.id && pendingAction.action === "declined"} disabled={pendingAction?.id === item.id}
+                          disabled={busyId === item.id}
                           onClick={() => handleResolve(item.id, "declined")}
                         >
                           Decline

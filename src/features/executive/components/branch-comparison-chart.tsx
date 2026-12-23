@@ -6,170 +6,113 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
+  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { MotionPlot, depthBar } from "@/components/charts/motion-plot";
-import {
-  CHART_AXIS_TICK,
-  CHART_GRID_PROPS,
-  ChartGradientDefs,
-  StyledChartTooltip,
-  formatINRCompact,
-} from "@/components/charts/chart-theme";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/states";
-import type { DashboardByBranchRow } from "@/features/executive/queries";
+import { useMounted } from "@/hooks/use-mounted";
 import { formatINR, formatPercent } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
-type BranchMetric = "amount" | "rate";
+interface BranchItem {
+  branch_id: string | null;
+  branch_name: string | null;
+  overdue_total: number | null;
+  recovered_total: number | null;
+  collection_rate_pct: number | null;
+}
 
-export function BranchComparisonChart({
-  branches,
-}: {
-  branches: DashboardByBranchRow[];
-}) {
-  const [compact, setCompact] = React.useState(false);
-  const [metric, setMetric] = React.useState<BranchMetric>("amount");
+export function BranchComparisonChart({ branches }: { branches: BranchItem[] }) {
+  const mounted = useMounted();
+  const [mode, setMode] = React.useState<"amount" | "rate">("amount");
 
-  const data = React.useMemo(
-    () =>
-      branches.map((b) => ({
-        name: b.branch_name ?? b.city ?? "Branch",
-        overdue: Number(b.overdue_total ?? 0),
-        recovered: Number(b.recovered_total ?? 0),
-        rate: Number(b.collection_rate_pct ?? 0),
-      })),
-    [branches]
-  );
+  if (branches.length === 0) return null;
+
+  const data = branches.map((b) => ({
+    name: b.branch_name ?? "Branch",
+    overdue: b.overdue_total ?? 0,
+    recovered: b.recovered_total ?? 0,
+    rate: b.collection_rate_pct ?? 0,
+  }));
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
-        <div className="space-y-0.5">
+    <Card className="transition-all duration-200 hover:border-primary/30 hover:shadow-sm">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <div>
           <CardTitle>Branch recovery comparison</CardTitle>
-          <p className="text-caption text-muted-foreground">
-            Compare overdue exposure vs. recovered totals or collection rates across branches.
+          <p className="mt-0.5 text-caption text-muted-foreground">
+            Compare overdue exposure vs recovered totals across branches
           </p>
         </div>
-        <div
-          role="group"
-          aria-label="Branch comparison metric"
-          className="inline-flex shrink-0 rounded-lg border border-border bg-muted/50 p-0.5"
-        >
+        <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px] font-medium">
           <button
             type="button"
-            onClick={() => setMetric("amount")}
-            aria-pressed={metric === "amount"}
-            data-testid="branch-toggle-amount"
-            className={cn(
-              "cursor-pointer rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
-              metric === "amount"
-                ? "bg-primary text-primary-foreground shadow-xs"
+            onClick={() => setMode("amount")}
+            className={`rounded-md px-2.5 py-1 transition-colors ${
+              mode === "amount"
+                ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
-            )}
+            }`}
           >
             Amount
           </button>
           <button
             type="button"
-            onClick={() => setMetric("rate")}
-            aria-pressed={metric === "rate"}
-            data-testid="branch-toggle-rate"
-            className={cn(
-              "cursor-pointer rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
-              metric === "rate"
-                ? "bg-primary text-primary-foreground shadow-xs"
+            onClick={() => setMode("rate")}
+            className={`rounded-md px-2.5 py-1 transition-colors ${
+              mode === "rate"
+                ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
-            )}
+            }`}
           >
             Rate %
           </button>
         </div>
       </CardHeader>
       <CardContent>
-        {data.length === 0 ? (
-          <EmptyState message="No branch comparison data available yet." />
+        {!mounted ? (
+          <div className="h-64 w-full animate-pulse rounded-lg bg-muted/50" />
         ) : (
-          <div className="h-72 w-full">
-            <MotionPlot onResize={(width) => setCompact(width < branches.length * 105 + 66)}>
-              <BarChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
-                <ChartGradientDefs idPrefix="branch" />
-                <CartesianGrid {...CHART_GRID_PROPS} />
-                <XAxis
-                  dataKey="name"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={CHART_AXIS_TICK}
-                  dy={compact ? 4 : 6}
-                  angle={compact ? -45 : 0}
-                  height={compact ? 75 : 36}
-                  textAnchor={compact ? "end" : "middle"}
-                  interval={compact ? "equidistantPreserveStart" : 0}
-                  tickFormatter={(v, index) => {
-                    const label = compact ? branches[index]?.city ?? String(v) : String(v);
-                    const limit = compact ? 12 : 16;
-                    return label.length > limit ? label.slice(0, limit - 1) + "…" : label;
-                  }}
-                />
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" strokeOpacity={0.7} />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={CHART_AXIS_TICK}
-                  width={54}
+                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   tickFormatter={(v) =>
-                    metric === "amount" ? formatINRCompact(Number(v)) : `${Number(v)}%`
+                    mode === "amount" ? formatINR(Number(v)) : `${v}%`
                   }
+                  width={70}
                 />
                 <Tooltip
-                  cursor={{ fill: "var(--muted)", fillOpacity: 0.45 }}
-                  content={
-                    <StyledChartTooltip
-                      valueFormatter={(value) =>
-                        metric === "amount" ? formatINR(value) : formatPercent(value)
-                      }
-                    />
+                  cursor={{ fill: "var(--muted)", opacity: 0.4 }}
+                  formatter={(value) =>
+                    mode === "amount"
+                      ? formatINR(Number(value ?? 0))
+                      : formatPercent(Number(value ?? 0))
                   }
+                  contentStyle={{
+                    borderRadius: "0.5rem",
+                    borderColor: "var(--border)",
+                    backgroundColor: "var(--background)",
+                    fontSize: "12px",
+                  }}
                 />
-                <Legend
-                  wrapperStyle={{ fontSize: 12, paddingTop: 10 }}
-                  iconType="circle"
-                  iconSize={8}
-                />
-                {metric === "amount" ? (
-                  <Bar {...depthBar}
-                    key="overdue"
-                    dataKey="overdue"
-                    name="Overdue"
-                    fill="url(#branch-bar-1)"
-                    maxBarSize={42}
-                    animationDuration={460}
-                  />
-                ) : null}
-                {metric === "amount" ? (
-                  <Bar {...depthBar}
-                    key="recovered"
-                    dataKey="recovered"
-                    name="Recovered"
-                    fill="url(#branch-bar-2)"
-                    maxBarSize={42}
-                    animationDuration={460}
-                  />
-                ) : null}
-                {metric === "rate" ? (
-                  <Bar {...depthBar}
-                    key="rate"
-                    dataKey="rate"
-                    name="Collection Rate"
-                    fill="url(#branch-bar-1)"
-                    maxBarSize={52}
-                    animationDuration={460}
-                  />
-                ) : null}
+                <Legend wrapperStyle={{ fontSize: "12px" }} />
+                {mode === "amount" ? (
+                  <>
+                    <Bar dataKey="overdue" name="Overdue" fill="#163329" radius={[6, 6, 0, 0]} maxBarSize={38} />
+                    <Bar dataKey="recovered" name="Recovered" fill="#8FA86B" radius={[6, 6, 0, 0]} maxBarSize={38} />
+                  </>
+                ) : (
+                  <Bar dataKey="rate" name="Collection Rate" fill="#526438" radius={[6, 6, 0, 0]} maxBarSize={48} />
+                )}
               </BarChart>
-            </MotionPlot>
+            </ResponsiveContainer>
           </div>
         )}
       </CardContent>

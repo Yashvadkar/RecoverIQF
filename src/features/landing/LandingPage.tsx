@@ -1,5 +1,4 @@
-﻿"use client"
-
+import { RecoverIQLogo } from "@/components/ui/logo"
 import RecoverIQLanding from "./components/RecoverIQLanding"
 import { BACKEND_CONTRACT_SPEC } from "./config/contractSpec"
 import { PORTAL_TARGETS } from "./config/portalTarget"
@@ -8,10 +7,11 @@ export default function App() {
   return (
     <RecoverIQLanding
       brand="RecoverIQ"
+      logo={<RecoverIQLogo compact />}
       palette="teal"
-      mergeHeroAndConsole
+      mergeHeroAndConsole={true}
       portalUrl={PORTAL_TARGETS.baseUrl}
-      fund={`Retail & MSME Portfolio Â· ${BACKEND_CONTRACT_SPEC.demoDataset.totalCases} Cases`}
+      fund={`Sample data · Retail & MSME Overdue Portfolio · ${BACKEND_CONTRACT_SPEC.demoDataset.totalCases} Demo Cases`}
       nav={{
         products: [
           { label: "Risk Scoring", text: "Deterministic & AI-assisted scoring with explainable reasons.", href: "#features" },

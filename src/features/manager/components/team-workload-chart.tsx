@@ -6,11 +6,11 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
+  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { MotionPlot, depthBar } from "@/components/charts/motion-plot";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useMounted } from "@/hooks/use-mounted";
 
@@ -45,7 +45,7 @@ export function TeamWorkloadChart({ workload }: { workload: WorkloadItem[] }) {
           <div className="h-60 w-full animate-pulse rounded-lg bg-muted/50" />
         ) : (
           <div className="h-60 w-full">
-            <MotionPlot>
+            <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 10, right: 16, left: 0, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" strokeOpacity={0.7} />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} />
@@ -60,10 +60,10 @@ export function TeamWorkloadChart({ workload }: { workload: WorkloadItem[] }) {
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: "12px" }} />
-                <Bar {...depthBar} dataKey="active" name="Active cases" fill="var(--chart-1)" maxBarSize={36} />
-                <Bar {...depthBar} dataKey="capacity" name="Capacity" fill="var(--chart-2)" maxBarSize={36} />
+                <Bar dataKey="active" name="Active cases" fill="#163329" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="capacity" name="Capacity" fill="#A6B88A" radius={[6, 6, 0, 0]} maxBarSize={36} />
               </BarChart>
-            </MotionPlot>
+            </ResponsiveContainer>
           </div>
         )}
       </CardContent>

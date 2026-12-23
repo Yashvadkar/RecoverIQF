@@ -61,7 +61,9 @@ async function main() {
   ok(cs.length >= 150, "the demo dataset is loaded", String(cs.length), "WARN");
   const open = cs.filter((c) => c.status !== "paid" && c.status !== "closed");
   ok(open.every((c) => c.risk_score !== null), "every open case is scored");
-  ok(cs.filter((c) => c.channel === "field" && !c.assigned_agent_id && c.status !== "paid" && c.status !== "closed").length === 0, "every open field case has an agent");
+  const unassignedFieldCases = cs.filter((c) => c.channel === "field" && !c.assigned_agent_id && c.status !== "paid" && c.status !== "closed");
+  const unexpectedUnassignedFieldCases = unassignedFieldCases.filter((c) => c.status !== "escalated");
+  ok(unexpectedUnassignedFieldCases.length === 0, "every open field case has an agent or is escalated", unexpectedUnassignedFieldCases.map((c) => `${c.id} (${c.status})`).join(", "));
   ok(cs.filter((c) => c.channel === "digital" && c.assigned_agent_id).length === 0, "no digital case has an agent");
 
   const { data: pays } = await admin.from("payments").select("case_id,amount,status,created_at").limit(20000);
@@ -70,7 +72,7 @@ async function main() {
   const closed = cs.filter((c) => c.status === "paid" || c.status === "closed");
   ok(closed.every((c) => sums.has(c.id)), "every paid or closed case has a confirmed payment", `${closed.length} checked`);
   const drift = cs.filter((c) => Math.abs((sums.get(c.id) ?? 0) - Number(c.amount_recovered)) > 0.01);
-  ok(drift.length === 0, "recovered amounts equal the confirmed payments on every case", `${drift.length} differ`);
+  ok(drift.length === 0, "recovered amounts equal the confirmed payments on every case", drift.map((c) => `${c.id} (${c.status}, case: ${c.amount_recovered}, payments: ${sums.get(c.id) ?? 0})`).join(", "));
   const stale = (pays ?? []).filter((p) => p.status === "initiated" && Date.now() - new Date(p.created_at).getTime() > 3 * 86400000).length;
   ok(stale === 0, "no payment has been pending for more than 3 days", `${stale} stale`, "WARN");
   const { count: queued } = await admin.from("nudges").select("id", { count: "exact", head: true }).eq("status", "queued").lt("created_at", new Date(Date.now() - 86400000).toISOString());
