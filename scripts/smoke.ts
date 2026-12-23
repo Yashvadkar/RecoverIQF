@@ -20,11 +20,24 @@ async function main() {
   const hb = (await health.json().catch(() => null)) as { status?: string } | null;
   check("the health endpoint reports ok", health.status === 200 && hb?.status === "ok", String(health.status));
 
-  for (const p of ["/", "/agent", "/manager", "/executive"]) {
+    const landing = await call("/");
+  check("the landing page loads for a signed-out visitor", landing.status === 200, String(landing.status));
+
+  for (const p of ["/agent", "/manager", "/executive"]) {
     const r = await call(p);
     check(`${p} redirects a signed-out visitor to /login`, [307, 308].includes(r.status) && (r.headers.get("location") ?? "").includes("/login"), `${r.status} ${r.headers.get("location") ?? ""}`);
   }
-
+    const portalBase = (process.argv.find((a) => a.startsWith("http")) ?? "").replace(/\/$/, "");
+  const noHdr = await fetch(`${portalBase}/api/borrower/link`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: "x" }) });
+  check("the borrower API refuses a request without the portal header", noHdr.status === 400, String(noHdr.status));
+  const lk = await fetch(`${portalBase}/api/borrower/link`, { method: "POST", headers: { "Content-Type": "application/json", "x-riq-portal": "1" }, body: JSON.stringify({ token: "x" }) });
+  const lkBody = (await lk.json().catch(() => null)) as { status?: string } | null;
+  check("the borrower portal is configured (PORTAL_SECRET is set)", lk.status === 200 && lkBody?.status === "invalid", String(lk.status));
+  const me = await fetch(`${portalBase}/api/borrower/me`, { redirect: "manual" });
+  check("the borrower session route needs a session", me.status === 401, String(me.status));
+  const bp = await fetch(`${portalBase}/p/${"a".repeat(43)}`, { redirect: "manual" });
+  check("the borrower page /p/[token] exists", bp.status === 200, String(bp.status));
+  
   const h = login.headers;
   check("X-Content-Type-Options is nosniff", h.get("x-content-type-options") === "nosniff");
   check("clickjacking is blocked", h.get("x-frame-options") === "DENY");
