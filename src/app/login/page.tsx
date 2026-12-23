@@ -1,5 +1,5 @@
 import { RevealText } from "@/components/ui/reveal-text";
-import { VaultLogo } from "@/components/ui/vault-logo";
+import { RecoverIQLogo } from "@/components/ui/logo";
 import { ArrowLeft, ShieldCheck, LockKeyhole } from "lucide-react";
 import { LoginHero3D } from "@/components/three/login-hero";
 import { LoginForm } from "./login-form";
@@ -14,13 +14,12 @@ export default async function LoginPage({
   const initialError = params.error === "no-access"
     ? "Your account does not have active access. Contact your administrator."
     : undefined;
-  const home = process.env.NEXT_PUBLIC_LANDING_URL ||
-    (process.env.NODE_ENV === "development" ? "http://localhost:5173/" : "/");
+  const home = process.env.NEXT_PUBLIC_LANDING_URL || "/";
 
   return (
     <div className={styles.page}>
       <header>
-        <a href={home} className={styles.brand}><VaultLogo /></a>
+        <a href={home} className={styles.brand}><RecoverIQLogo /></a>
         <a href={home}><ArrowLeft size={16} /> Back to home</a>
       </header>
       <main>

@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: space-between;
 }
-.page header { padding-block: 22px; border-bottom: 1px solid #dddcd1; }
+.page header { padding-block: 18px; border-bottom: 1px solid #dddcd1; flex-wrap: wrap; gap: 12px; }
 .page a, .tag, .form small { display: flex; align-items: center; gap: 9px; font-size: 14px; }
 .page a:hover { color: #806d24; }
 .page .brand { font-size: 21px; font-weight: 650; letter-spacing: -.05em; }
@@ -28,7 +28,7 @@
   color: white;
 }
 .page h1, .page h2 {
-  font-size: clamp(40px, 4vw, 62px);
+  font-size: clamp(30px, 4vw, 62px);
   font-weight: 450;
   letter-spacing: -.055em;
   line-height: 1.04;

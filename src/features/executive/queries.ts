@@ -1,4 +1,5 @@
 import "server-only";
+import { getDayKeyIST } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_PAGE_SIZE, getPaginationRange } from "@/lib/ui/pagination";
 import type { Database } from "@/types/database";
@@ -24,13 +25,27 @@ export type ConfigRow = Database["public"]["Tables"]["config"]["Row"];
 export async function getExecutiveOverview(): Promise<{
   kpis: DashboardKpisRow | null;
   ageing: DashboardAgeingRow[];
+  collections: CollectionsByDayRow[];
 }> {
   const supabase = await createClient();
-  const [kpisRes, ageingRes] = await Promise.all([
+  const now = Date.now();
+  const days = Array.from({ length: 30 }, (_, i) => getDayKeyIST(now - (29 - i) * 86400000));
+  const [kpisRes, ageingRes, collRes] = await Promise.all([
     supabase.from("dashboard_kpis").select("*").maybeSingle(),
     supabase.from("dashboard_ageing").select("*"),
+    supabase
+      .from("collections_by_day")
+      .select("*")
+      .gte("day", days[0])
+      .lte("day", days[29]),
   ]);
-  return { kpis: kpisRes.data ?? null, ageing: ageingRes.data ?? [] };
+
+  const byDay = new Map(collRes.data?.map(row => [row.day, row]));
+  return {
+    kpis: kpisRes.data ?? null,
+    ageing: ageingRes.data ?? [],
+    collections: byDay.size ? days.map(day => byDay.get(day) ?? { day, amount: 0, payments: 0 }) : [],
+  };
 }
 
 export async function getExecutiveBranches(): Promise<{

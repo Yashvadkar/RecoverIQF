@@ -25,9 +25,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import { useMounted } from "@/hooks/use-mounted";
 import type {
+  CollectionsByDayRow,
   DashboardAgeingRow,
 } from "@/features/executive/queries";
-import { formatINR } from "@/lib/format";
+import { formatDateIST, formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type AgeingMetric = "amount" | "count";
@@ -108,8 +109,10 @@ function InstitutionalTooltip({
 
 export function OverviewCharts({
   ageing,
+  collections,
 }: {
   ageing: DashboardAgeingRow[];
+  collections: CollectionsByDayRow[];
 }) {
   const [ageingMetric, setAgeingMetric] = React.useState<"amount" | "cases">(
     "amount"

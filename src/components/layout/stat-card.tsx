@@ -20,6 +20,7 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <Card
+      data-slot="stat"
       className={cn(
         "group relative flex flex-col justify-between gap-2 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md",
         className

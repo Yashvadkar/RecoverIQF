@@ -53,7 +53,6 @@ export default async function ExecutiveSentimentPage() {
           description="Keyword-based sentiment aggregated from borrower notes (requires minimum 3 borrowers per region)."
         />
 
-        <SentimentChart states={states} cities={cities} />
         <section className="space-y-3">
           <h2 className="text-title text-foreground">By state (keyword-based)</h2>
           <SentimentChart states={states} />

@@ -13,6 +13,7 @@ import { DemoDataBadge } from "@/components/ui/demo-badge";
 import { IstWindowBadge } from "@/components/ui/ist-window-badge";
 import { RecoverIQLogo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
+import styles from "./staff.module.css";
 
 export interface NavItem {
   href: string;
@@ -196,7 +197,7 @@ export function AppShell({
               collapsed ? "justify-center gap-0.5 px-1" : "justify-between px-2"
             )}
           >
-            <VaultLogo compact={collapsed} />
+            <RecoverIQLogo compact={collapsed} />
             {collapsed ? (
               <ChevronRight className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             ) : (
@@ -266,7 +267,7 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className={cn(styles.topbar, "sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-card px-3 md:h-16 md:gap-3 md:bg-background md:px-6")}>
           <div className="mr-auto flex min-w-0 items-center gap-2">
-            <span className="inline-flex md:hidden"><VaultLogo /></span>
+            <span className="inline-flex md:hidden"><RecoverIQLogo /></span>
             <span className="hidden text-xs font-semibold uppercase tracking-[.14em] text-accent lg:inline">Staff portal</span>
             <span className="hidden truncate text-caption text-muted-foreground md:inline">
               <span className="font-medium text-foreground">{userName}</span> · {userRoleLabel}

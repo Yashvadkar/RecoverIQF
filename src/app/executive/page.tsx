@@ -5,13 +5,10 @@ import {
   IndianRupee,
   TrendingUp,
 } from "lucide-react";
-import { Suspense } from "react";
-import { Collections } from "@/components/charts/collections";
 import { requireRole } from "@/lib/auth";
 import { PageHeader } from "@/components/layout/page-header";
 import { StatCard } from "@/components/layout/stat-card";
 import { CountUp } from "@/components/motion/primitives";
-import { RecoveryMap } from "@/components/recovery-map";
 import { RoleShell } from "@/components/role-shell";
 import { getDemoModeFlag } from "@/features/cases/queries";
 import { OverviewCharts } from "@/features/executive/components/overview-charts";
@@ -20,7 +17,7 @@ import { getExecutiveOverview } from "@/features/executive/queries";
 import { formatINR } from "@/lib/format";
 
 export default async function ExecutivePage() {
-  const [profile, demoMode, { kpis, ageing }] =
+  const [profile, demoMode, { kpis, ageing, collections }] =
     await Promise.all([
       requireRole("executive"),
       getDemoModeFlag(),

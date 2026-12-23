@@ -178,7 +178,7 @@
     letter-spacing: -0.01em;
   }
   .text-kpi {
-    font-size: 2.25rem;
+    font-size: clamp(1.375rem, 2vw, 1.875rem);
     line-height: 1.2;
     font-weight: 700;
     font-variant-numeric: tabular-nums;

@@ -16,7 +16,7 @@ export interface FadeInProps {
 }
 
 /**
- * Subtle transform + opacity entrance (150Ã¢â‚¬â€œ300ms, ease-out).
+ * Subtle transform + opacity entrance (150–300ms, ease-out).
  */
 export function FadeIn({
   children,
@@ -98,11 +98,10 @@ export interface CountUpProps {
 
 /** Roll decorative digits while exposing the final value once to screen readers. */
 export function RollingValue({text,durationMs=510}:{text:string;durationMs?:number}) {
-  return <span className="inline-block whitespace-nowrap tabular-nums">
-    <span className="sr-only">{text}</span>
+  return <span className="inline-block whitespace-nowrap tabular-nums" aria-label={text}>
     <span aria-hidden="true" key={text}>
       {Array.from(text,(char,i)=> /[0-9]/.test(char) ?
-        <span className="inline-block overflow-hidden align-bottom" style={{height:"1.25em",lineHeight:"1.25em"}} key={i}>
+        <span className="inline-block overflow-hidden align-bottom" style={{height:"1.2em",lineHeight:"1.2em"}} key={i}>
           <span className="iq-digit block" style={{animationDuration:durationMs+"ms",animationDelay:Math.min(9,i)*19+"ms"}}>
             {[0,1,2,3].map(n=><span className="block" key={n}>{(+char-n+10)%10}</span>)}
           </span>
