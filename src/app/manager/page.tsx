@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { AlertTriangle, Briefcase, CheckCircle2, IndianRupee } from "lucide-react";
+import { Suspense } from "react";
+import { Collections } from "@/components/charts/collections";
 import { requireRole } from "@/lib/auth";
 import { PageHeader } from "@/components/layout/page-header";
 import { StatCard } from "@/components/layout/stat-card";
+import { RecoveryMap } from "@/components/recovery-map";
 import { RoleShell } from "@/components/role-shell";
 import { StatusBadge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
@@ -17,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { WorklistFiltersBar } from "@/features/cases/components/worklist-filters";
 import { getDemoModeFlag } from "@/features/cases/queries";
+import { ManagerPortfolioChart } from "@/features/manager/components/manager-portfolio-chart";
 import { ReassignDialog } from "@/features/manager/components/reassign-dialog";
 import { getManagerPortfolio } from "@/features/manager/queries";
 import { formatINR, formatMaskedValue } from "@/lib/format";
@@ -88,6 +92,18 @@ export default async function ManagerPage({ searchParams }: ManagerPageProps) {
             value={kpis?.escalated_cases ?? 0}
           />
         </div>
+
+        <ManagerPortfolioChart
+          openCases={kpis?.open_cases ?? 0}
+          paidCases={kpis?.paid_cases ?? 0}
+          escalatedCases={kpis?.escalated_cases ?? 0}
+        />
+
+        <Suspense fallback={<p role="status">Loading collections...</p>}>
+          <Collections scope={roleLabel} />
+        </Suspense>
+
+        {demoMode && <RecoveryMap />}
 
         <WorklistFiltersBar
           basePath="/manager"

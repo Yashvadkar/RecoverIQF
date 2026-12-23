@@ -50,7 +50,7 @@ export function AuditVerifyBanner() {
             Verify that no audit log entries have been altered or unlinked.
           </p>
         </div>
-        <Button onClick={handleVerify} disabled={loading}>
+        <Button onClick={handleVerify} aria-busy={loading} disabled={loading}>
           <ShieldCheck className="size-4" strokeWidth={1.75} aria-hidden="true" />
           <span>{loading ? "Verifying..." : "Verify audit trail"}</span>
         </Button>

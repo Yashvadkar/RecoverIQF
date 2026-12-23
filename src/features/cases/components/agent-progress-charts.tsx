@@ -5,11 +5,17 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { MotionPlot, depthBar } from "@/components/charts/motion-plot";
+import {
+  CHART_AXIS_TICK,
+  CHART_GRID_PROPS,
+  ChartGradientDefs,
+  StyledChartTooltip,
+} from "@/components/charts/chart-theme";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { AgentPerformanceRow } from "@/features/cases/types";
 import { formatINR } from "@/lib/format";
@@ -59,7 +65,7 @@ export function AgentProgressCharts({
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             <CardTitle>Recovery pace (30 days)</CardTitle>
             <p className="text-caption text-muted-foreground tabular-nums">
               Recovered {formatINR(recovered)} of {formatINR(assignedOverdue)} assigned
@@ -76,9 +82,9 @@ export function AgentProgressCharts({
               aria-pressed={paceMode === "cases"}
               data-testid="agent-pace-cases"
               className={cn(
-                "rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
+                "cursor-pointer rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
                 paceMode === "cases"
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -90,9 +96,9 @@ export function AgentProgressCharts({
               aria-pressed={paceMode === "activity"}
               data-testid="agent-pace-activity"
               className={cn(
-                "rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
+                "cursor-pointer rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
                 paceMode === "activity"
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -102,26 +108,48 @@ export function AgentProgressCharts({
         </CardHeader>
         <CardContent>
           <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={paceData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar
+            <MotionPlot>
+              <BarChart data={paceData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                <ChartGradientDefs idPrefix="agent-pace" />
+                <CartesianGrid {...CHART_GRID_PROPS} />
+                <XAxis
+                  dataKey="label"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={CHART_AXIS_TICK}
+                  dy={6}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={CHART_AXIS_TICK}
+                  width={36}
+                />
+                <Tooltip
+                  cursor={{ fill: "var(--muted)", fillOpacity: 0.45 }}
+                  content={
+                    <StyledChartTooltip
+                      valueFormatter={(value) => `${Math.round(value)}`}
+                    />
+                  }
+                />
+                <Bar {...depthBar}
                   dataKey="value"
                   name={paceMode === "cases" ? "Cases" : "Count"}
-                  fill="var(--chart-1)"
-                  radius={[6, 6, 0, 0]}
+                  fill="url(#agent-pace-bar-1)"
+                  maxBarSize={52}
+                  animationDuration={420}
+                  animationEasing="ease-out"
                 />
               </BarChart>
-            </ResponsiveContainer>
+            </MotionPlot>
           </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="space-y-1">
+        <CardHeader className="space-y-0.5">
           <CardTitle>Case &amp; field activity breakdown</CardTitle>
           <p className="text-caption text-muted-foreground">
             Live snapshot of assigned workload and 30-day field outreach.
@@ -129,25 +157,52 @@ export function AgentProgressCharts({
         </CardHeader>
         <CardContent>
           <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={breakdownData} layout="vertical" margin={{ left: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
+            <MotionPlot>
+              <BarChart
+                data={breakdownData}
+                layout="vertical"
+                margin={{ top: 8, right: 16, left: 16, bottom: 0 }}
+              >
+                <ChartGradientDefs idPrefix="agent-break" />
+                <CartesianGrid
+                  strokeDasharray="3 4"
+                  stroke="var(--border)"
+                  strokeOpacity={0.7}
+                  horizontal={false}
+                />
+                <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={CHART_AXIS_TICK}
+                />
                 <YAxis
                   type="category"
                   dataKey="label"
-                  width={90}
-                  tick={{ fontSize: 11 }}
+                  width={92}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={CHART_AXIS_TICK}
                 />
-                <Tooltip />
-                <Bar
+                <Tooltip
+                  cursor={{ fill: "var(--muted)", fillOpacity: 0.45 }}
+                  content={
+                    <StyledChartTooltip
+                      valueFormatter={(value) => `${Math.round(value)}`}
+                    />
+                  }
+                />
+                <Bar {...depthBar}
                   dataKey="value"
                   name="Count"
-                  fill="var(--chart-1)"
-                  radius={[0, 6, 6, 0]}
+                  fill="url(#agent-break-bar-h-1)"
+                  maxBarSize={28}
+                  animationDuration={420}
+                  animationEasing="ease-out"
                 />
               </BarChart>
-            </ResponsiveContainer>
+            </MotionPlot>
           </div>
         </CardContent>
       </Card>

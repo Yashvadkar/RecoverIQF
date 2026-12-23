@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getDemoModeFlag } from "@/features/cases/queries";
+import { SentimentChart } from "@/features/executive/components/sentiment-chart";
 import { getExecutiveSentiment } from "@/features/executive/queries";
 
 function renderSentimentBadge(label: string | null | undefined) {
@@ -52,6 +53,7 @@ export default async function ExecutiveSentimentPage() {
           description="Keyword-based sentiment aggregated from borrower notes (requires minimum 3 borrowers per region)."
         />
 
+        <SentimentChart states={states} cities={cities} />
         <section className="space-y-3">
           <h2 className="text-title text-foreground">By state (keyword-based)</h2>
           {states.length === 0 ? (

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getProfile, type Role } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSpeechProvider } from "@/lib/speech";
+import { SttDiagnosticError } from "@/lib/speech/diagnostics";
 import { SttError, type SttLanguage } from "@/lib/speech/types";
 
 export const runtime = "nodejs";
@@ -104,6 +105,8 @@ export async function POST(request: Request) {
       unavailable: [502, "unavailable"],
     } as const;
     const [status, code] = map[kind];
-    return json({ error: code }, status);
+    // Sanitized provider diagnostics only: a reason, HTTP status, error code and request id. Never audio, text or keys.
+    const diag = e instanceof SttDiagnosticError ? { reason: e.reason, provider: e.provider } : {};
+    return json({ error: code, ...diag }, status);
   }
 }

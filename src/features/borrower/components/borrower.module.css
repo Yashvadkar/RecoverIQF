@@ -1,0 +1,79 @@
+.portal {
+  --primary: #103339;
+  --primary-hover: #215155;
+  --foreground: #103339;
+  --card-foreground: var(--foreground);
+  --card: #fff;
+  --border: #dfded4;
+  --input: #d5d6ca;
+  --muted-foreground: #526762;
+  --secondary: #f2f1eb;
+  --ring: #897329;
+  background: #f5f4ee;
+  color: var(--foreground);
+  color-scheme: light;
+  min-height: 100svh;
+  padding: 0 5vw 48px;
+}
+.top,.portal main { width:min(100%,1120px); margin:auto; }
+.top { display:flex; justify-content:space-between; align-items:center; padding-block:18px; border-bottom:1px solid var(--border); }
+.secure,.tabs { display:flex; align-items:center; gap:7px; border-radius:32px; }
+.secure { background:#f2ecd7; font-size:13px; color:#77621d; padding:7px 12px; }
+.hero,.gate { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center; gap:40px; }
+.hero { padding:clamp(30px,4vw,56px) 2% 16px; }
+.gate { min-height:calc(100svh - 130px); padding-block:36px; }
+.intro { padding:clamp(32px,5vw,68px) 8%; border-radius:24px; background:repeating-radial-gradient(ellipse at 105% 135%, transparent 0 15px,#e1cc8421 16px,transparent 17px 23px),linear-gradient(105deg,#103339,#20534f); color:white; }
+.label { font-size:12px; letter-spacing:.13em; text-transform:uppercase; color:#77621d; font-weight:600; }
+.intro .label,.intro em { font-style:normal; color:#efd88c; }
+.portal h1 { font-size:clamp(28px,3vw,40px); line-height:1.13; margin:14px 0 5px; letter-spacing:-.045em; font-weight:500; color:inherit; }
+.intro h1 { font-size:clamp(36px,4.25vw,62px); }
+.intro p { color:#d0e2de; margin-top:18px; max-width:32ch; }
+.access { min-width:0; }
+.access [data-slot=card] { padding:clamp(18px,2.4vw,34px); }
+.access [data-slot=card-title] { font-size:23px; }
+.access input { font-size:16px; border-radius:12px; }
+.amount { display:block; font-size:clamp(44px,5vw,72px); font-weight:500; line-height:1.12; letter-spacing:-.055em; overflow-wrap:anywhere; }
+.meta,.hero small { color:var(--muted-foreground); display:block; margin-top:10px; }
+.hero small { font-size:13px; }
+.progress { width:min(370px,100%); border-radius:6px; background:#e5e2d4; margin:14px 0 22px; height:6px; }
+.progress i { display:block; background:#87722b; height:100%; border-radius:6px; transform-origin:left; }
+.tabs { background:#eae8dd; width:fit-content; padding:4px; gap:0; }
+.tabs button { min-height:42px; padding:0 clamp(13px,2vw,24px); border-radius:30px; cursor:pointer; font-size:14px; font-weight:550; }
+.tabs button[aria-pressed=true] { color:#fff; background:var(--primary); }
+.portal [data-slot=card] { border-radius:20px; min-width:0; overflow-wrap:anywhere; box-shadow:0 5px 18px #10333903; }
+.workspace [data-slot=card] { padding:clamp(16px,2vw,26px); }
+.workspace [data-slot=card-title] { letter-spacing:-.025em; font-weight:550; font-size:19px; }
+.workspace [data-slot=card-title] svg { color:#87722b; flex-shrink:0; width:20px; height:20px; }
+.portal [data-slot=button] { border-radius:30px; min-height:44px; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
+.portal [data-slot=button][data-size=sm] { padding-inline:13px; }
+.forms { max-width:680px; }
+.forms textarea { resize:vertical; background:#fafaf7; font-size:16px; border-radius:12px; }
+.portal [role=status] { margin-top:12px; font-size:14px; color:#175c4d; }
+.portal [hidden] { display:none; }
+@media(max-width:850px) {
+  .hero,.gate { grid-template-columns:minmax(0,1fr); gap:22px; padding-inline:0; }
+  .portal main { max-width:540px; }
+  .gate { min-height:0; padding-block:24px; }
+  .hero { padding-bottom:8px; }
+  .intro { padding:24px; }
+  .intro h1 { font-size:34px; }
+  .intro p { margin-top:10px; font-size:14px; }
+}
+@media(max-width:520px) {
+  .top { padding-block:12px; }
+  .secure { font-size:11px; padding-inline:8px; }
+  .top:has(button) .secure { display:none; }
+  .portal [data-slot=button] { padding-inline:12px; font-size:14px; }
+  .tabs { display:grid; grid-template-columns:1fr 1fr; border-radius:24px; width:100%; }
+  .tabs button { flex:1; padding-inline:4px; }
+  .workspace [data-slot=card-content] > div > div { gap:10px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .workspace,.access,.intro { animation: arrive .45s ease-out; }
+  .tabs button { transition:background .25s,color .25s; }
+  .progress i { animation: grow .75s ease-out; }
+  .workspace [data-slot=card] { transition:box-shadow .3s; }
+  .workspace [data-slot=card]:hover { box-shadow:0 12px 32px #1033390b; }
+}
+@keyframes arrive { from { transform:perspective(1100px) translateZ(-75px) rotateX(5deg); opacity:.25; } }
+@keyframes grow { from { transform:scaleX(0); } }

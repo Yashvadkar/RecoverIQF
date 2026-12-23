@@ -130,7 +130,7 @@ export function ReassignDialog({
               </p>
             ) : null}
             <DialogFooter>
-              <Button type="submit" disabled={submitting}>
+              <Button type="submit" aria-busy={submitting} disabled={submitting}>
                 {submitting ? "Reassigning..." : "Confirm reassignment"}
               </Button>
             </DialogFooter>

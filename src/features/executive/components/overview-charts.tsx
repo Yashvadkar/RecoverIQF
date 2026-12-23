@@ -5,40 +5,51 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { MotionPlot, depthBar } from "@/components/charts/motion-plot";
+import {
+  CHART_AXIS_TICK,
+  CHART_GRID_PROPS,
+  ChartGradientDefs,
+  StyledChartTooltip,
+  formatINRCompact,
+} from "@/components/charts/chart-theme";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import type {
-  CollectionsByDayRow,
   DashboardAgeingRow,
 } from "@/features/executive/queries";
-import { formatDateIST, formatINR } from "@/lib/format";
+import { formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type AgeingMetric = "amount" | "count";
 
 export function OverviewCharts({
   ageing,
-  collections,
 }: {
   ageing: DashboardAgeingRow[];
-  collections: CollectionsByDayRow[];
 }) {
   const [ageingMetric, setAgeingMetric] = React.useState<AgeingMetric>("amount");
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-          <CardTitle>Ageing by DPD bucket</CardTitle>
+          <div className="space-y-0.5">
+            <CardTitle>Ageing by DPD bucket</CardTitle>
+            <p className="text-caption text-muted-foreground">
+              {ageingMetric === "amount"
+                ? "Remaining overdue exposure per delinquency bucket"
+                : "Open case volume per delinquency bucket"}
+            </p>
+          </div>
           <div
             role="group"
             aria-label="Ageing chart metric"
-            className="inline-flex rounded-lg border border-border bg-muted/50 p-0.5"
+            className="inline-flex shrink-0 rounded-lg border border-border bg-muted/50 p-0.5"
           >
             <button
               type="button"
@@ -46,9 +57,9 @@ export function OverviewCharts({
               aria-pressed={ageingMetric === "amount"}
               data-testid="ageing-toggle-amount"
               className={cn(
-                "rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
+                "cursor-pointer rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
                 ageingMetric === "amount"
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -60,9 +71,9 @@ export function OverviewCharts({
               aria-pressed={ageingMetric === "count"}
               data-testid="ageing-toggle-count"
               className={cn(
-                "rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
+                "cursor-pointer rounded-md px-2.5 py-1 text-caption font-medium transition-colors duration-150",
                 ageingMetric === "count"
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -75,71 +86,51 @@ export function OverviewCharts({
             <EmptyState message="No open ageing buckets available yet." />
           ) : (
             <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={ageing}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="dpd_bucket" tick={{ fontSize: 12 }} />
+              <MotionPlot>
+                <BarChart data={ageing} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <ChartGradientDefs idPrefix="ageing" />
+                  <CartesianGrid {...CHART_GRID_PROPS} />
+                  <XAxis
+                    dataKey="dpd_bucket"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={CHART_AXIS_TICK}
+                    dy={6}
+                  />
                   <YAxis
-                    tick={{ fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={CHART_AXIS_TICK}
+                    width={54}
+                    allowDecimals={ageingMetric === "amount"}
                     tickFormatter={(v) =>
                       ageingMetric === "amount"
-                        ? formatINR(Number(v))
+                        ? formatINRCompact(Number(v))
                         : String(Math.round(Number(v)))
                     }
                   />
                   <Tooltip
-                    formatter={(value) =>
-                      ageingMetric === "amount"
-                        ? formatINR(Number(value ?? 0))
-                        : `${Number(value ?? 0)} cases`
+                    cursor={{ fill: "var(--muted)", fillOpacity: 0.45 }}
+                    content={
+                      <StyledChartTooltip
+                        valueFormatter={(value) =>
+                          ageingMetric === "amount"
+                            ? formatINR(value)
+                            : `${Math.round(value)} cases`
+                        }
+                      />
                     }
                   />
-                  <Bar
+                  <Bar {...depthBar}
                     dataKey={ageingMetric === "amount" ? "amount_remaining" : "open_cases"}
                     name={ageingMetric === "amount" ? "Remaining" : "Open cases"}
-                    fill="var(--chart-1)"
-                    radius={[6, 6, 0, 0]}
+                    fill="url(#ageing-bar-1)"
+                    maxBarSize={56}
+                    animationDuration={420}
+                    animationEasing="ease-out"
                   />
                 </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Collections by day (last 30d)</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {collections.length === 0 ? (
-            <EmptyState message="No collections recorded in this window yet." />
-          ) : (
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={collections}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis
-                    dataKey="day"
-                    tick={{ fontSize: 12 }}
-                    tickFormatter={(d) => formatDateIST(String(d))}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 12 }}
-                    tickFormatter={(v) => formatINR(Number(v))}
-                  />
-                  <Tooltip
-                    labelFormatter={(d) => formatDateIST(String(d))}
-                    formatter={(value) => formatINR(Number(value ?? 0))}
-                  />
-                  <Bar
-                    dataKey="amount"
-                    name="Collected"
-                    fill="var(--chart-2)"
-                    radius={[6, 6, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+              </MotionPlot>
             </div>
           )}
         </CardContent>

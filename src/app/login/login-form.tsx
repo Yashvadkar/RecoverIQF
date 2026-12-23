@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, Eye, EyeOff, LogIn } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { z } from "zod";
 import { signIn, type LoginState } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -76,7 +76,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
         name="email"
         type="email"
         label="Work email"
-        placeholder="name@recoveriq.demo"
+        placeholder="name@bank.com"
         autoComplete="email"
         required
         disabled={isPending}
@@ -93,6 +93,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
           name="password"
           type={showPassword ? "text" : "password"}
           label="Password"
+          placeholder="Enter your password"
           autoComplete="current-password"
           required
           disabled={isPending}
@@ -122,10 +123,11 @@ export function LoginForm({ initialError }: LoginFormProps) {
       <Button
         type="submit"
         size="field"
+        aria-busy={isPending}
         disabled={isPending}
         className="mt-2 w-full"
       >
-        <LogIn className="size-5" strokeWidth={1.75} aria-hidden="true" />
+        <ArrowRight className="size-5" strokeWidth={1.75} aria-hidden="true" />
         <span>{isPending ? "Signing in..." : "Sign in"}</span>
       </Button>
     </form>

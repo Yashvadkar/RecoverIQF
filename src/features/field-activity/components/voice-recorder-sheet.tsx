@@ -124,18 +124,35 @@ export function VoiceRecorderSheet({
       const body = (await res.json()) as {
         text?: string;
         language?: string;
-        provider?: "sarvam" | "mock";
+        provider?: "sarvam" | "mock" | { status?: number; code?: string; request_id?: string };
         error?: string;
+        reason?: string;
       };
 
       if (!res.ok) {
-        setError(
-          body.error === "no_speech"
-            ? "No speech detected in the recording."
-            : body.error === "rate_limited"
-              ? "Too many transcription requests. Please type the note instead."
-              : "Transcription unavailable right now. You can type the note instead."
-        );
+        const refId =
+          typeof body.provider === "object" && body.provider?.request_id
+            ? ` (Ref: ${body.provider.request_id})`
+            : "";
+        let msg = "Transcription unavailable right now. You can type the note instead.";
+        if (body.error === "no_speech") {
+          msg = "No speech detected in the recording.";
+        } else if (body.error === "busy" || body.reason === "rate_limited" || body.error === "rate_limited") {
+          msg = "Transcription service is busy. Please wait a moment and retry, or type the note.";
+        } else if (body.reason === "audio_too_long") {
+          msg = "Clip is over 30 seconds. Please record a shorter note.";
+        } else if (body.reason === "audio_unreadable") {
+          msg = "Audio was empty or unreadable. Please record again.";
+        } else if (body.reason === "audio_type") {
+          msg = "Unsupported audio format. Please record again or type the note.";
+        } else if (body.reason === "audio_too_large") {
+          msg = "Audio clip is too large (max 2 MB). Please record a shorter note.";
+        } else if (body.reason === "provider_request_error") {
+          msg = "Transcription failed due to a request error. Please type the note instead.";
+        } else if (body.reason === "provider_auth" || body.reason === "provider_quota") {
+          msg = "Transcription service is temporarily unavailable. Please type the note instead.";
+        }
+        setError(`${msg}${refId}`);
         setTranscribing(false);
         return;
       }
@@ -368,7 +385,7 @@ export function VoiceRecorderSheet({
               />
 
               <SheetFooter>
-                <Button type="submit" size="field" disabled={saving}>
+                <Button type="submit" size="field" aria-busy={saving} disabled={saving}>
                   {saving ? "Saving..." : "Save voice note"}
                 </Button>
               </SheetFooter>

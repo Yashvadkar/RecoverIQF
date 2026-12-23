@@ -24,24 +24,13 @@ export type ConfigRow = Database["public"]["Tables"]["config"]["Row"];
 export async function getExecutiveOverview(): Promise<{
   kpis: DashboardKpisRow | null;
   ageing: DashboardAgeingRow[];
-  collections: CollectionsByDayRow[];
 }> {
   const supabase = await createClient();
-  const [kpisRes, ageingRes, collRes] = await Promise.all([
+  const [kpisRes, ageingRes] = await Promise.all([
     supabase.from("dashboard_kpis").select("*").maybeSingle(),
     supabase.from("dashboard_ageing").select("*"),
-    supabase
-      .from("collections_by_day")
-      .select("*")
-      .order("day", { ascending: true })
-      .limit(30),
   ]);
-
-  return {
-    kpis: kpisRes.data ?? null,
-    ageing: ageingRes.data ?? [],
-    collections: collRes.data ?? [],
-  };
+  return { kpis: kpisRes.data ?? null, ageing: ageingRes.data ?? [] };
 }
 
 export async function getExecutiveBranches(): Promise<{

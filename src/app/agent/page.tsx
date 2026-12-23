@@ -1,7 +1,10 @@
+import { Suspense } from "react";
+import { Collections } from "@/components/charts/collections";
 import { requireRole } from "@/lib/auth";
 import { PageHeader } from "@/components/layout/page-header";
 import { RoleShell } from "@/components/role-shell";
 import { OfflineBanner } from "@/components/ui/offline-banner";
+import { QueueRisk } from "@/features/cases/components/queue-risk";
 import { Pagination } from "@/components/ui/pagination";
 import { WorklistFiltersBar } from "@/features/cases/components/worklist-filters";
 import { WorklistList } from "@/features/cases/components/worklist-list";
@@ -50,6 +53,11 @@ export default async function AgentPage({ searchParams }: AgentPageProps) {
         />
 
         <OfflineBanner />
+        <QueueRisk risks={rows.map((row) => row.risk_band)} />
+
+        <Suspense fallback={<p role="status">Loading collections...</p>}>
+          <Collections scope="My cases" />
+        </Suspense>
 
         <WorklistFiltersBar
           basePath="/agent"

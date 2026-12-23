@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { RoleShell } from "@/components/role-shell";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
+import { AgentVisitSuggestions } from "@/features/cases/components/agent-visit-suggestions";
 import {
   getAgentActivityLists,
   getDemoModeFlag,
@@ -31,6 +32,8 @@ export default async function AgentVisitsPage() {
           title="Visits & calls"
           description="Your recent field check-ins and call logs."
         />
+
+        <AgentVisitSuggestions />
 
         <section className="space-y-2.5">
           <h2 className="label-caps text-muted-foreground">Field visits</h2>

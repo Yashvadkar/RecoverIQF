@@ -2,7 +2,6 @@ import { Award, Building2, Users } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { PageHeader } from "@/components/layout/page-header";
 import { RoleShell } from "@/components/role-shell";
-import { BranchSkyline3D } from "@/components/three/branch-skyline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import {
@@ -15,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import { getDemoModeFlag } from "@/features/cases/queries";
 import { BranchComparisonChart } from "@/features/executive/components/branch-comparison-chart";
+import { BranchSkylineCss3D } from "@/features/executive/components/branch-skyline-css3d";
 import { getExecutiveBranches } from "@/features/executive/queries";
 import { formatINR, formatPercent } from "@/lib/format";
 
@@ -46,7 +46,7 @@ export default async function ExecutiveBranchesPage() {
         <section className="space-y-3">
           <h2 className="text-title text-foreground">Branch comparison</h2>
           <BranchComparisonChart branches={branches} />
-          <BranchSkyline3D branches={branches} />
+          <BranchSkylineCss3D branches={branches} />
           {branches.length === 0 ? (
             <EmptyState icon={Building2} message="No branch data available yet." />
           ) : (

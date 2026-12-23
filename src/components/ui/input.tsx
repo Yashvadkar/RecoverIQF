@@ -38,6 +38,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
           ref={ref}
           id={inputId}
           required={required}
+          suppressHydrationWarning
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(

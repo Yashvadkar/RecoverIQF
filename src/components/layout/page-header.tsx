@@ -1,3 +1,4 @@
+import { RevealText } from "@/components/ui/reveal-text";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,7 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <header
+    <header data-slot="page-heading"
       className={cn(
         "flex flex-col gap-3 pb-2 sm:flex-row sm:items-end sm:justify-between",
         className
@@ -25,7 +26,7 @@ export function PageHeader({
     >
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-page-heading text-foreground">{title}</h1>
+          <h1 className="text-page-heading text-foreground"><RevealText text={title} tone="light" delay={80} /></h1>
           {badge}
         </div>
         {description ? (

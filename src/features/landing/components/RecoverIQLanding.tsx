@@ -3058,11 +3058,14 @@ const TTL_CSS = `
 .ttl-cursor[data-click]{animation:ttl-click .35s .1s}
 @keyframes ttl-click{50%{scale:.8}}
 
-.ttl-scene-phone{overflow:hidden;color:var(--ttl-deep-ink)}
+.ttl-scene-phone{overflow:hidden;color:var(--ttl-deep-ink);perspective:1200px;transform-style:preserve-3d}
 .ttl-bokeh{position:absolute;inset:-20%;background:radial-gradient(closest-side at 18% 30%,color-mix(in srgb,var(--ttl-gold) 45%,transparent) 0,transparent 42%),radial-gradient(closest-side at 82% 22%,color-mix(in srgb,var(--ttl-lilac) 35%,transparent) 0,transparent 38%),radial-gradient(closest-side at 70% 80%,color-mix(in srgb,var(--ttl-gold) 26%,transparent) 0,transparent 44%),radial-gradient(closest-side at 30% 85%,rgba(255,255,255,.1) 0,transparent 30%);animation:ttl-drift 14s ease-in-out infinite alternate}
 @keyframes ttl-drift{to{transform:translate(4%,-3%) scale(1.06)}}
-.ttl-phone{position:relative;width:212px;height:420px;padding:9px;border-radius:38px;background:linear-gradient(150deg,#2b3134,#0c0e0f 60%);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 40px 70px -20px rgba(0,0,0,.65);transform:perspective(1100px) rotateY(-14deg) rotateX(6deg) rotateZ(4deg);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
-.ttl-stage-layer[data-on] .ttl-phone,.ttl-feat[data-on] .ttl-phone{transform:perspective(1100px) rotateY(-8deg) rotateX(4deg) rotateZ(2deg)}
+.ttl-phone{position:relative;width:212px;height:420px;padding:9px;border-radius:38px;background:linear-gradient(148deg,#3a4347 0%,#161c1e 42%,#090c0d 100%);box-shadow:0 1px 0 rgba(255,255,255,.24) inset,0 -1px 0 rgba(0,0,0,.6) inset,8px 10px 0 -2px rgba(7,14,16,.72),10px 14px 0 -3px rgba(255,255,255,.06),0 44px 74px -20px rgba(0,0,0,.72);transform-style:preserve-3d;transform:perspective(1100px) rotateY(-16deg) rotateX(8deg) rotateZ(4deg) translateZ(14px);transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s cubic-bezier(.22,1,.36,1)}
+.ttl-phone::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(122deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.03) 26%,transparent 52%,rgba(255,255,255,.06) 100%);z-index:3;opacity:.85;transition:opacity .3s ease}
+.ttl-stage-layer[data-on] .ttl-phone,.ttl-feat[data-on] .ttl-phone{transform:perspective(1100px) rotateY(-9deg) rotateX(4deg) rotateZ(1.5deg) translateZ(20px)}
+.ttl-scene-phone:hover .ttl-phone,.ttl-scene-phone:focus-within .ttl-phone{transform:perspective(1100px) rotateY(-2deg) rotateX(1deg) rotateZ(0deg) translateY(-4px) translateZ(28px);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 -1px 0 rgba(0,0,0,.6) inset,3px 8px 0 -2px rgba(7,14,16,.68),0 52px 86px -22px rgba(0,0,0,.78)}
+.ttl-scene-phone:hover .ttl-phone::before,.ttl-scene-phone:focus-within .ttl-phone::before{opacity:.48}
 .ttl-phone-screen{position:relative;height:100%;border-radius:30px;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--ttl-deep) 80%,#000),var(--ttl-deep));padding:16px 14px;display:flex;flex-direction:column;gap:8px}
 .ttl-phone-status{display:flex;justify-content:space-between;align-items:center;font-size:10px;opacity:.8;margin-bottom:6px}
 .ttl-phone-status i{width:46px;height:14px;border-radius:999px;background:#000;position:absolute;left:50%;top:10px;transform:translateX(-50%)}
@@ -3083,11 +3086,14 @@ const TTL_CSS = `
 .ttl-phone-sent{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 0}
 .ttl-phone-sent small{font-size:11px;color:var(--ttl-muted)}
 .ttl-phone-sent button{align-self:stretch;margin-top:6px}
-.ttl-chipfloat{position:absolute;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:11.5px;color:var(--ttl-deep-ink);animation:ttl-bob 5s ease-in-out infinite;z-index:2}
+.ttl-chipfloat{position:absolute;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(16,41,45,.66);border:1px solid rgba(255,255,255,.2);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 16px 32px -12px rgba(0,0,0,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:11.5px;font-weight:500;color:var(--ttl-deep-ink);animation:ttl-bob 5s ease-in-out infinite;z-index:4;transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .25s ease}
 .ttl-chipfloat svg{color:var(--ttl-gold)}
-.ttl-chipfloat-a{left:6%;top:12%}
-.ttl-chipfloat-b{right:6%;bottom:16%;animation-delay:-2.5s}
-@keyframes ttl-bob{50%{transform:translateY(-8px)}}
+.ttl-chipfloat-a{left:6%;top:12%;transform:translateZ(42px)}
+.ttl-chipfloat-b{right:6%;bottom:16%;animation-delay:-2.5s;transform:translateZ(30px)}
+.ttl-scene-phone:hover .ttl-chipfloat-a{transform:translate3d(6px,-4px,56px);border-color:color-mix(in srgb,var(--ttl-gold) 55%,rgba(255,255,255,.2))}
+.ttl-scene-phone:hover .ttl-chipfloat-b{transform:translate3d(-6px,-4px,46px);border-color:color-mix(in srgb,var(--ttl-gold) 55%,rgba(255,255,255,.2))}
+@keyframes ttl-bob{50%{transform:translateY(-8px) translateZ(36px)}}
+@media (prefers-reduced-motion:reduce){.ttl-phone,.ttl-phone::before,.ttl-chipfloat{animation:none!important;transition:none!important;transform:none!important}}
 
 .ttl-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ttl-gold) var(--ttl-fill,50%),var(--ttl-rule) var(--ttl-fill,50%));outline-offset:6px;cursor:pointer}
 .ttl-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ttl-paper);border:2px solid var(--ttl-gold);box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s}
@@ -3545,7 +3551,15 @@ dialog.ttl-brief-dialog::backdrop{background:rgba(12,47,53,.48);backdrop-filter:
 .ttl-merged-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;padding-bottom:2px}
 .ttl-walk-cue--inline{margin-top:0!important;height:36px}
 .ttl-merged-console-wrap{position:relative;display:grid;gap:8px;min-width:0}
-.ttl-device-bezel--merged{border-radius:20px;padding:8px;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 38px 76px -34px rgba(16,41,45,.46),0 18px 34px -24px rgba(16,41,45,.3)}
+.ttl-device--merged{perspective:1400px;transform-style:preserve-3d}
+.ttl-device-bezel--merged{position:relative;border-radius:18px;padding:8px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(155deg,rgba(24,54,58,.96) 0%,rgba(12,30,33,.98) 55%,rgba(16,41,45,.96) 100%);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 -1px 0 rgba(0,0,0,.38) inset,0 0 0 1px rgba(16,41,45,.45),0 34px 68px -30px rgba(10,28,31,.56),0 16px 30px -20px rgba(10,28,31,.38);transform:perspective(1400px) rotateX(2deg) translateZ(0);transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s cubic-bezier(.22,1,.36,1)}
+.ttl-device-bezel--merged::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.02) 22%,transparent 48%,rgba(255,255,255,.04) 100%);opacity:.85;transition:opacity .24s ease}
+.ttl-device--merged:hover .ttl-device-bezel--merged,.ttl-device--merged:focus-within .ttl-device-bezel--merged{transform:perspective(1400px) rotateX(0deg) translateY(-2px) translateZ(0);box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 -1px 0 rgba(0,0,0,.4) inset,0 0 0 1px rgba(16,41,45,.5),0 42px 84px -32px rgba(10,28,31,.62),0 20px 36px -22px rgba(10,28,31,.42)}
+.ttl-device--merged:hover .ttl-device-bezel--merged::before,.ttl-device--merged:focus-within .ttl-device-bezel--merged::before{opacity:.45}
+.ttl-merged-console-wrap::before,.ttl-merged-console-wrap::after{content:"";position:absolute;width:10px;height:10px;pointer-events:none;border-color:rgba(16,41,45,.24);border-style:solid;border-width:0;z-index:2}
+.ttl-merged-console-wrap::before{top:-4px;left:-4px;border-top-width:1.5px;border-left-width:1.5px;border-top-left-radius:4px}
+.ttl-merged-console-wrap::after{top:-4px;right:-4px;border-top-width:1.5px;border-right-width:1.5px;border-top-right-radius:4px}
+@media (prefers-reduced-motion:reduce){.ttl-device-bezel--merged,.ttl-device-bezel--merged::before{transform:none!important;transition:none!important}}
 .ttl-root[data-merged-hero="true"] .ttl-dash{height:clamp(490px,calc(100dvh - 245px),580px)}
 .ttl-root[data-merged-hero="true"] .ttl-side{padding:14px 10px}
 .ttl-root[data-merged-hero="true"] .ttl-side-brand{padding:2px 8px 10px}

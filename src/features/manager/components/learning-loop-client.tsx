@@ -22,7 +22,7 @@ export function LearningLoopClient({
   const router = useRouter();
   const { toast } = useToast();
   const [proposing, setProposing] = React.useState(false);
-  const [reviewingId, setReviewingId] = React.useState<string | null>(null);
+  const [pendingAction, setPendingAction] = React.useState<{ id: string; action: string } | null>(null);
   const [notes, setNotes] = React.useState<Record<string, string>>({});
 
   const handlePropose = async () => {
@@ -70,14 +70,14 @@ export function LearningLoopClient({
       return;
     }
 
-    setReviewingId(id);
+    setPendingAction({ id, action: decision });
     const supabase = createClient();
     const { error } = await supabase.rpc("review_weight_proposal", {
       p_id: id,
       p_decision: parsed.data.decision,
       p_note: parsed.data.note,
     });
-    setReviewingId(null);
+    setPendingAction(null);
 
     if (error) {
       toast({ title: "Review failed", description: error.message, tone: "error" });
@@ -91,7 +91,7 @@ export function LearningLoopClient({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex justify-end">
-        <Button onClick={handlePropose} disabled={proposing}>
+        <Button onClick={handlePropose} aria-busy={proposing} disabled={proposing}>
           <SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden="true" />
           <span>{proposing ? "Checking outcomes..." : "Propose weight update"}</span>
         </Button>
@@ -163,14 +163,14 @@ export function LearningLoopClient({
                       />
                       <div className="flex flex-wrap gap-2">
                         <Button
-                          disabled={reviewingId === p.id}
+                          aria-busy={pendingAction?.id === p.id && pendingAction.action === "approved"} disabled={pendingAction?.id === p.id}
                           onClick={() => handleReview(p.id, "approved")}
                         >
                           Approve
                         </Button>
                         <Button
                           variant="destructive"
-                          disabled={reviewingId === p.id}
+                          aria-busy={pendingAction?.id === p.id && pendingAction.action === "rejected"} disabled={pendingAction?.id === p.id}
                           onClick={() => handleReview(p.id, "rejected")}
                         >
                           Reject
