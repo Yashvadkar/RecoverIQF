@@ -36,8 +36,12 @@ export async function getManagerPortfolio(filters: WorklistFilters): Promise<{
   let casesQuery = supabase
     .from("case_worklist")
     .select("*", { count: "exact" })
-    .order("risk_score", { ascending: false, nullsFirst: false });
+    .order("risk_score", { ascending: false, nullsFirst: false })
+    .order("id");
 
+  if (filters.city) {
+    casesQuery = casesQuery.ilike("city", `%${filters.city}%`);
+  }
   if (filters.dpd_bucket) {
     casesQuery = casesQuery.eq("dpd_bucket", filters.dpd_bucket);
   }
@@ -56,6 +60,10 @@ export async function getManagerPortfolio(filters: WorklistFilters): Promise<{
     casesQuery.range(from, to),
     supabase.from("agent_workload").select("*").order("full_name"),
   ]);
+
+  if (casesRes.error || agentsRes.error || kpisRes.error) {
+    throw new Error("Unable to load the portfolio. Please try again.");
+  }
 
   return {
     kpis: kpisRes.data ?? null,

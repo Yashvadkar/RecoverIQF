@@ -55,8 +55,13 @@ export function ReassignDialog({
     [agents, branchId, currentAgentId]
   );
 
+  const target = eligibleAgents.find((agent) => agent.agent_id === agentId);
+  const current = target?.active_cases ?? 0;
+  const capacity = target?.max_active_cases ?? 0;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting || !target) return;
     setError(null);
     const parsed = reassignSchema.safeParse({ agentId, reason });
     if (!parsed.success) {
@@ -117,7 +122,16 @@ export function ReassignDialog({
               }))}
               required
             />
+            {target && (
+              <div role="status" className="space-y-2 rounded-lg border border-border bg-muted/30 p-3 text-sm">
+                <p className="font-medium">Projected workload for {target.full_name ?? "target agent"}</p>
+                <progress aria-label="Projected workload" max={capacity} value={current + 1} className="block h-2 w-full accent-primary" />
+                <p className="tabular-nums">{current} → {current + 1} of {capacity} active cases · {capacity - current - 1} slots left</p>
+              </div>
+            )}
             <TextareaField
+              minLength={3}
+              maxLength={500}
               label="Reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
@@ -130,7 +144,7 @@ export function ReassignDialog({
               </p>
             ) : null}
             <DialogFooter>
-              <Button type="submit" aria-busy={submitting} disabled={submitting}>
+              <Button type="submit" aria-busy={submitting} disabled={submitting || !target}>
                 {submitting ? "Reassigning..." : "Confirm reassignment"}
               </Button>
             </DialogFooter>

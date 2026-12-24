@@ -4,6 +4,8 @@ import { ArrowLeft, ShieldCheck, LockKeyhole } from "lucide-react";
 import { LoginHero3D } from "@/components/three/login-hero";
 import { LoginForm } from "./login-form";
 import styles from "./login.module.css";
+import { publicLandingUrl } from "@/lib/public-landing";
+import { headers } from "next/headers";
 
 export default async function LoginPage({
   searchParams,
@@ -14,7 +16,8 @@ export default async function LoginPage({
   const initialError = params.error === "no-access"
     ? "Your account does not have active access. Contact your administrator."
     : undefined;
-  const home = process.env.NEXT_PUBLIC_LANDING_URL || "/";
+  const home = publicLandingUrl(process.env.NEXT_PUBLIC_LANDING_URL, (await headers()).get("host")) ||
+    (process.env.NODE_ENV === "development" ? "http://localhost:5173/" : "/");
 
   return (
     <div className={styles.page}>

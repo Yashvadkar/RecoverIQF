@@ -27,6 +27,9 @@ export default async function ManagerTeamPage() {
 
   const roleLabel =
     profile.role === "l2_manager" ? "L2 Manager" : "L1 Manager";
+  const slots = workload.map((w) =>
+    Math.max(0, (w.max_active_cases ?? 0) - (w.active_cases ?? 0))
+  );
   const allZero =
     leaderboard.length === 0 ||
     leaderboard.every((r) => (r.recovered_amount ?? 0) === 0);
@@ -46,6 +49,20 @@ export default async function ManagerTeamPage() {
 
         <section className="space-y-3">
           <h2 className="text-title text-foreground">Workload &amp; capacity</h2>
+          {slots.length > 0 && (
+            <dl className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-3">
+              {[
+                ["Active cases", workload.reduce((sum, w) => sum + (w.active_cases ?? 0), 0)],
+                ["Available slots", slots.reduce((sum, n) => sum + n, 0)],
+                ["Agents with slots", slots.filter(n => n > 0).length + " / " + slots.length],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           <TeamWorkloadChart workload={workload} />
           {workload.length === 0 ? (
             <EmptyState icon={Users} message="No agents found in your scope." />

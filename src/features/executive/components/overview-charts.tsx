@@ -118,11 +118,16 @@ export function OverviewCharts({
     "amount"
   );
 
+  const bucketValues = ageing.map(row => ({
+    bucket: row.dpd_bucket ?? "Unclassified",
+    value: (ageingMetric === "amount" ? row.amount_remaining : row.open_cases) ?? 0,
+  }));
+  const total = bucketValues.reduce((sum, item) => sum + item.value, 0);
   const hasAgeing = ageing.length > 0;
   const hasCollections = collections.length > 0;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div id="ageing" className="grid scroll-mt-20 gap-4 lg:grid-cols-2">
       <Card className="transition-all duration-200 hover:border-primary/30 hover:shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <div>
@@ -222,6 +227,26 @@ export function OverviewCharts({
                 </BarChart>
               </ResponsiveContainer>
             </ChartShell>
+          )}
+          {total > 0 && (
+            <details className="mt-4 border-t border-border text-sm">
+              <summary className="cursor-pointer py-3 font-medium">
+                Share by days overdue · {ageingMetric === "amount" ? formatINR(total) : total + " cases"}
+              </summary>
+              <dl className="space-y-3">
+                {bucketValues.map(({bucket, value}) => (
+                  <div className="grid gap-1 sm:grid-cols-[6rem_1fr] sm:items-center" key={bucket}>
+                    <dt>{bucket}</dt>
+                    <dd className="flex items-center gap-3 tabular-nums">
+                      <progress max={total} value={value} aria-label={bucket + " share"}
+                        className="h-2 min-w-0 flex-1 accent-primary" />
+                      <span>{ageingMetric === "amount" ? formatINR(value) : value}</span>
+                      <span className="w-16 text-right">{(100 * value / total).toFixed(1)}%</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
           )}
         </CardContent>
       </Card>

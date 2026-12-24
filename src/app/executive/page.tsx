@@ -34,6 +34,9 @@ export default async function ExecutivePage() {
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Executive summary"
+          actions={<a className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90" href="#ageing">
+            Explore ageing ↓
+          </a>}
           description="Organization-wide recovery performance and portfolio ageing."
         />
 

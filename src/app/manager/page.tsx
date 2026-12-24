@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { parseCity } from "@/features/cases/city";
 import { WorklistFiltersBar } from "@/features/cases/components/worklist-filters";
 import { getDemoModeFlag } from "@/features/cases/queries";
 import { ManagerPortfolioChart } from "@/features/manager/components/manager-portfolio-chart";
@@ -37,6 +38,7 @@ export default async function ManagerPage({ searchParams }: ManagerPageProps) {
   const dpdBucket = getSingleParam(params, "dpd_bucket");
   const nextAction = getSingleParam(params, "next_action");
   const status = getSingleParam(params, "status");
+  const city = parseCity(getSingleParam(params, "city"));
   const rawPage = getSingleParam(params, "page");
 
   const [profile, demoMode, { kpis, rows, totalCount, page, pageSize, agents }] =
@@ -44,6 +46,7 @@ export default async function ManagerPage({ searchParams }: ManagerPageProps) {
       requireRole("l1_manager", "l2_manager"),
       getDemoModeFlag(),
       getManagerPortfolio({
+        city,
         dpd_bucket: dpdBucket,
         next_action: nextAction,
         status,
@@ -63,8 +66,13 @@ export default async function ManagerPage({ searchParams }: ManagerPageProps) {
     >
       <div className="flex flex-col gap-6">
         <PageHeader
+          actions={<a className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90" href="#queue">
+            Jump to cases ↓
+          </a>}
           title="Portfolio queue"
-          description="Branch and regional recovery oversight."
+          description={profile.role === "l2_manager"
+            ? "Track your branch workload and review case assignments."
+            : "Compare cases across cities in your region."}
         />
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -99,6 +107,8 @@ export default async function ManagerPage({ searchParams }: ManagerPageProps) {
         <WorklistFiltersBar
           basePath="/manager"
           currentParams={params}
+          city={city}
+          totalCount={totalCount}
           dpdBucket={dpdBucket}
           nextAction={nextAction}
           status={status}

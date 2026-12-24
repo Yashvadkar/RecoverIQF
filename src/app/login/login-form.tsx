@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, ArrowRight, LoaderCircle } from "lucide-react";
 import { z } from "zod";
 import { signIn, type LoginState } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,11 @@ export function LoginForm({ initialError }: LoginFormProps) {
   }>({});
 
   const errorMessage = state?.error ?? initialError;
+  const validate = (field: "email" | "password", value: string) => {
+    const result = loginSchema.shape[field].safeParse(value);
+    setFieldErrors(prev => ({ ...prev, [field]: result.error?.issues[0]?.message }));
+  };
+  const [capsLock, setCapsLock] = React.useState(false);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     const formData = new FormData(event.currentTarget);
@@ -40,6 +45,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
     if (!parsed.success) {
       event.preventDefault();
       const flat = parsed.error.flatten().fieldErrors;
+      event.currentTarget.querySelector<HTMLInputElement>(flat.email ? "[name=email]" : "[name=password]")?.focus();
       setFieldErrors({
         email: flat.email?.[0],
         password: flat.password?.[0],
@@ -81,11 +87,8 @@ export function LoginForm({ initialError }: LoginFormProps) {
         required
         disabled={isPending}
         error={fieldErrors.email}
-        onChange={() => {
-          if (fieldErrors.email) {
-            setFieldErrors((prev) => ({ ...prev, email: undefined }));
-          }
-        }}
+        onBlur={event => validate("email", event.currentTarget.value)}
+        onChange={event => { if (fieldErrors.email) validate("email", event.currentTarget.value); }}
       />
 
       <div className="relative">
@@ -99,11 +102,13 @@ export function LoginForm({ initialError }: LoginFormProps) {
           disabled={isPending}
           error={fieldErrors.password}
           className="pr-12"
-          onChange={() => {
-            if (fieldErrors.password) {
-              setFieldErrors((prev) => ({ ...prev, password: undefined }));
-            }
+          hint={capsLock && !fieldErrors.password ? "Caps Lock is on." : undefined}
+          onKeyUp={event => setCapsLock(event.getModifierState("CapsLock"))}
+          onBlur={event => {
+            setCapsLock(false);
+            validate("password", event.currentTarget.value);
           }}
+          onChange={event => { if (fieldErrors.password) validate("password", event.currentTarget.value); }}
         />
         <button
           type="button"
@@ -127,8 +132,9 @@ export function LoginForm({ initialError }: LoginFormProps) {
         disabled={isPending}
         className="mt-2 w-full"
       >
-        <ArrowRight className="size-5" strokeWidth={1.75} aria-hidden="true" />
-        <span>{isPending ? "Signing in..." : "Sign in"}</span>
+        {isPending ? <LoaderCircle className="size-5 motion-safe:animate-spin" aria-hidden="true" /> :
+          <ArrowRight className="size-5" strokeWidth={1.75} aria-hidden="true" />}
+        <span role="status">{isPending ? "Signing in…" : "Sign in"}</span>
       </Button>
     </form>
   );

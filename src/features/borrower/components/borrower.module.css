@@ -77,3 +77,22 @@
 }
 @keyframes arrive { from { transform:perspective(1100px) translateZ(-75px) rotateX(5deg); opacity:.25; } }
 @keyframes grow { from { transform:scaleX(0); } }
+
+.field { display:grid; gap:6px; min-width:0; font-size:14px; font-weight:550; }
+.field input { width:100%; min-width:0; min-height:48px; background:#fcfcfa; border:1px solid #cbd4ca; border-radius:12px; font-size:16px; padding:10px 14px; }
+.field span { font-size:13px; font-weight:450; color:#536965; }
+.field input[aria-invalid=true] { border-color:#a33327; }
+.field input[aria-invalid=true] + span { color:#962c21; }
+.guide { margin:0 0 18px; color:#103339; font-size:14px; }
+.guide label { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-weight:550; }
+.guide select { min-height:44px; max-width:100%; border:1px solid #cbd4ca; border-radius:12px; background:white; color:inherit; cursor:pointer; padding:6px 12px; font-size:16px; }
+.guide p[lang] { background:#e6eee8; padding:14px 18px; border-radius:13px; margin-top:8px; line-height:1.6; color:#143d37; font-size:16px; }
+.portal .pending[role=status] { border-radius:14px; padding:12px 16px; background:#f3e9ce; color:#665015; }
+.tabs button { min-height:44px; }
+.portal :focus-visible, .field input:focus-visible, .guide select:focus-visible { outline:2px solid #866917; outline-offset:3px; }
+@media(prefers-reduced-motion:no-preference) {
+  .portal button:enabled:active { transform:scale(.985); }
+  .portal .workspace { animation:revealTab .16s ease-out; }
+  .tabs button { transition-duration:.14s; }
+}
+@keyframes revealTab { from { opacity:.45; translate:0 3px; } }

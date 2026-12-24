@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputField } from "@/components/ui/input";
+import { AccountGuide } from "./account-guide";
 import { RecoverIQLogo } from "@/components/ui/logo";
 import { TextareaField } from "@/components/ui/textarea";
 import { formatDateIST, formatDateTimeIST, formatINR } from "@/lib/format";
@@ -530,6 +531,7 @@ export function BorrowerPortalClient({ token }: { token: string }) {
                 </span>
               </CardHeader>
               <CardContent className="grid gap-4 sm:grid-cols-3">
+                  <div className="sm:col-span-3"><AccountGuide /></div>
                 <div className="rounded-lg border border-border bg-background/70 p-3">
                   <p className="label-caps text-muted-foreground">Amount remaining</p>
                   <p className="mt-1 text-xl font-bold tabular-nums">

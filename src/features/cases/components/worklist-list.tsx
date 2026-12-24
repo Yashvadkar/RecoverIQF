@@ -79,16 +79,22 @@ export function WorklistList({ rows, hasFilters }: WorklistListProps) {
                 <StatusBadge tone={status.tone} label={status.label} />
               </div>
 
-              <div className="flex items-center gap-2 text-caption text-muted-foreground tabular-nums">
+              <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground tabular-nums">
                 {item.city ? <span>{item.city}</span> : null}
                 <span>·</span>
                 <span>{getNextActionLabel(item.next_action)}</span>
                 <span>·</span>
-                <span>
-                  {contactsToday} of {contactCap} today
+                <span className={contactsToday >= contactCap ? "font-semibold text-warning-ink" : undefined}>
+                  {contactsToday} of {contactCap} today{contactsToday >= contactCap && " · Limit reached"}
                 </span>
               </div>
             </div>
+            {item.open_promise_date && (
+              <p className="border-t border-border pt-2 text-sm font-medium">
+                Promise due {item.open_promise_date}
+                {item.open_promise_amount != null && " · " + formatINR(item.open_promise_amount)}
+              </p>
+            )}
           </Link>
         );
       })}

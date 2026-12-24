@@ -42,7 +42,10 @@
 .form form { margin-block: 30px 22px; gap: 20px; }
 .form label { color: #102f35; }
 .form input { color: #102f35; background: #fff; border: 1px solid #d6d7cd; border-radius: 12px; font-size: 16px; }
-.form input::placeholder { color: #74817f; }
+.form input::placeholder { color: #5b6f6d; }
+.form [role=alert] { color:#962d21; }
+.form button[aria-busy=true] { cursor:progress; }
+.page header a { min-height:44px; }
 .form input:focus { outline: 2px solid #88732e; outline-offset: 2px; }
 .form input[aria-invalid=true] { border-color: #b53725; }
 .form button[type=submit] {
@@ -65,11 +68,13 @@
   .form input { transition: border-color .22s, box-shadow .22s; }
   .form input:focus { box-shadow: 0 5px 22px #1033390e; }
   .form button svg { transition: transform .25s; }
-  .form button[type=submit]:hover svg { transform: translateX(5px); }
+  .form button[type=submit]:enabled:hover svg { transform: translateX(4px); }
+  .form button[type=submit]:enabled:active { transform:scale(.985); }
 }
 @keyframes enter { from { opacity: 0; transform: perspective(1300px) translateZ(-95px) rotateX(4deg) translateY(14px); } }
 @media (max-width: 860px) {
-  .page main { flex-direction: column-reverse; gap: 48px; justify-content: center; padding-block: 48px; }
+  .page main { flex-direction: column-reverse; gap: 32px; justify-content: center; padding-block: 28px; }
+  .page header { padding-block:10px; gap:8px; flex-wrap:wrap; }
   .form, .panel { width: 100%; }
   .panel { max-width: 520px; padding: 28px 18px; }
   .page footer { flex-direction: column; gap: 6px; text-align: center; }

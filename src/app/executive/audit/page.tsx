@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { PageHeader } from "@/components/layout/page-header";
@@ -26,13 +27,18 @@ export default async function ExecutiveAuditPage({
   searchParams,
 }: ExecutiveAuditPageProps) {
   const params = await searchParams;
+  const roles = [
+    ["", "All events"], ["agent", "Agent"], ["l2_manager", "Branch"],
+    ["l1_manager", "Regional"], ["executive", "Executive"], ["system", "System"],
+  ];
+  const role = roles.find(([key]) => key === getSingleParam(params, "role"))?.[0] ?? "";
   const rawPage = getSingleParam(params, "page");
 
   const [profile, demoMode, { rows, totalCount, page, pageSize }] =
     await Promise.all([
       requireRole("executive"),
       getDemoModeFlag(),
-      getExecutiveAuditLog(rawPage),
+      getExecutiveAuditLog(rawPage, role),
     ]);
 
   return (
@@ -49,9 +55,21 @@ export default async function ExecutiveAuditPage({
         />
 
         <AuditVerifyBanner />
+        <nav aria-label="Filter audit trail by role" className="flex flex-wrap items-center gap-1.5">
+          {roles.map(([key, label]) => (
+            <Link key={key} href={key ? "/executive/audit?role=" + key : "/executive/audit"}
+              scroll={false} prefetch={false} aria-current={role === key ? "page" : undefined}
+              className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-sm font-medium hover:border-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">
+              {label}
+            </Link>
+          ))}
+          <span className="ml-auto text-sm tabular-nums text-muted-foreground" role="status">
+            {totalCount} {totalCount === 1 ? "event" : "events"}
+          </span>
+        </nav>
 
         {rows.length === 0 ? (
-          <EmptyState icon={ShieldCheck} message="No audit log entries recorded yet." />
+          <EmptyState icon={ShieldCheck} message={role ? "No audit events for this role." : "No audit log entries recorded yet."} />
         ) : (
           <Table>
             <TableHeader>
