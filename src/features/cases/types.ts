@@ -41,6 +41,7 @@ export interface CaseDetailData {
 }
 
 export interface WorklistFilters {
+  city?: string;
   dpd_bucket?: string;
   next_action?: string;
   status?: string;

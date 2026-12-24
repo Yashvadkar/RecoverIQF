@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { liveQuery } from "dexie";
 import { useRouter } from "next/navigation";
 import { RefreshCw, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,38 +18,23 @@ export function OfflineBanner() {
   const [rejectedItems, setRejectedItems] = React.useState<PendingActionRecord[]>([]);
   const [syncing, setSyncing] = React.useState(false);
 
-  const refreshQueue = React.useCallback(async () => {
-    try {
-      const all = await offlineDb.pendingActions.toArray();
-      setPendingCount(all.filter((i) => i.status === "pending").length);
-      setRejectedItems(all.filter((i) => i.status === "rejected"));
-    } catch {
-      // IndexedDB unavailable
-    }
-  }, []);
-
+  const [storageError, setStorageError] = React.useState(false);
   React.useEffect(() => {
-    let cancelled = false;
-    offlineDb.pendingActions
-      .toArray()
-      .then((all) => {
-        if (cancelled) return;
-        setPendingCount(all.filter((i) => i.status === "pending").length);
-        setRejectedItems(all.filter((i) => i.status === "rejected"));
-      })
-      .catch(() => {
-        // IndexedDB unavailable
-      });
-    return () => {
-      cancelled = true;
-    };
+    const subscription = liveQuery(() => offlineDb.pendingActions.toArray()).subscribe({
+      next(items) {
+        setStorageError(false);
+        setPendingCount(items.filter((i) => i.status === "pending").length);
+        setRejectedItems(items.filter((i) => i.status === "rejected"));
+      },
+      error() { setStorageError(true); },
+    });
+    return () => subscription.unsubscribe();
   }, [online]);
 
   const handleSync = async () => {
     setSyncing(true);
     try {
       const summary = await syncOfflineQueue();
-      await refreshQueue();
       toast({
         title: "Sync complete",
         description: `${summary.synced} synced, ${summary.rejected} rejected.`,
@@ -65,6 +51,12 @@ export function OfflineBanner() {
       setSyncing(false);
     }
   };
+
+  if (storageError) {
+    return <p role="alert" className="rounded-lg bg-warning-soft p-3 text-sm text-warning-ink">
+      Cannot check saved actions. Reconnect and check browser storage before recording offline.
+    </p>;
+  }
 
   if (online && pendingCount === 0 && rejectedItems.length === 0) {
     return null;
@@ -84,7 +76,7 @@ export function OfflineBanner() {
 
       {pendingCount > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-body-sm">
-          <span className="font-medium tabular-nums">
+          <span role="status" className="font-medium tabular-nums">
             {pendingCount} queued {pendingCount === 1 ? "action" : "actions"} waiting to sync
           </span>
           <Button

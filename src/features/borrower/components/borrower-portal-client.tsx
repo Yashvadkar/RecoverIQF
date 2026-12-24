@@ -22,6 +22,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputField } from "@/components/ui/input";
 import { VaultLogo } from "@/components/ui/vault-logo";
 import styles from "./borrower.module.css";
+import { AccountGuide } from "./account-guide";
+import { BorrowerFields } from "./borrower-fields";
 import { TextareaField } from "@/components/ui/textarea";
 import { getDayKeyIST, formatDateIST, formatDateTimeIST, formatINR } from "@/lib/format";
 
@@ -396,7 +398,8 @@ export function BorrowerPortalClient({ token }: { token: string }) {
         method:"POST", headers:PORTAL_HEADERS,
         body:JSON.stringify({amount:Number(form.get("amount")), date:form.get("date")}),
       });
-      if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.ok !== true) {
         setPromiseNotice("Unable to save. Refresh your balance and check for an existing promise.");
         return;
       }
@@ -468,7 +471,7 @@ export function BorrowerPortalClient({ token }: { token: string }) {
         <div className={stage === "portal" ? undefined : styles.access}>
         {stage === "loading" ? (
           <Card>
-            <CardContent className="py-12 text-center text-sm text-muted-foreground">
+            <CardContent role="status" className="py-12 text-center text-sm text-muted-foreground">
               Verifying your secure link…
             </CardContent>
           </Card>
@@ -548,7 +551,7 @@ export function BorrowerPortalClient({ token }: { token: string }) {
                 onClick={() => handleRequestOtp(channel)}
               >
                 <RefreshCw className="size-4" aria-hidden="true" />
-                {resendLeft > 0
+                {pending === "send" ? "Sending code…" : resendLeft > 0
                   ? `Resend code in ${resendLeft}s`
                   : sentTo
                     ? `Resend code to ${sentTo}`
@@ -581,7 +584,7 @@ export function BorrowerPortalClient({ token }: { token: string }) {
                   ) : null}
                 </div>
                 <Button type="submit" className="w-full" disabled={busy} aria-busy={pending === "verify"}>
-                  Verify &amp; open account
+                  {pending === "verify" ? "Verifying…" : "Verify & open account"}
                 </Button>
               </form>
             </CardContent>
@@ -602,7 +605,7 @@ export function BorrowerPortalClient({ token }: { token: string }) {
                 <h1><RevealText text={summary.case_open ? "Remaining balance" : "Account " + summary.status.replaceAll("_", " ")} /></h1>
                 <strong className={styles.amount}>{formatINR(summary.amount_remaining)}</strong>
                 <p className={styles.meta}>
-                  {formatINR(summary.overdue_amount)} overdue · {formatINR(summary.amount_recovered)} paid
+                  Original overdue {formatINR(summary.overdue_amount)} · Confirmed payments {formatINR(summary.amount_recovered)}
                 </p>
                 {summary.case_open && (
                   <>
@@ -612,16 +615,20 @@ export function BorrowerPortalClient({ token }: { token: string }) {
                     <div className="flex flex-wrap items-center gap-2">
                       {summary.amount_remaining > 0 && <Button onClick={handlePayNow} disabled={busy} aria-busy={pending === "pay"}>
                         <CreditCard className="size-4" aria-hidden="true" />
-                        Pay now
+                        {pending === "pay" ? "Opening checkout…" : summary.pending_payment ? "Continue checkout" : "Pay now"}
                       </Button>}
                       <Button variant="outline" onClick={refreshBalance} disabled={busy} aria-busy={pending === "refresh"}>
-                        <RefreshCw className="size-4" aria-hidden="true" />Refresh balance
+                        <RefreshCw className="size-4" aria-hidden="true" />{pending === "refresh" ? "Checking…" : "Refresh balance"}
                       </Button>
                     </div>
                   </>
                 )}
                 {summary.open_promise && <p className={styles.meta}>Promised {formatINR(summary.open_promise.amount)} on {formatDateIST(summary.open_promise.date)}</p>}
-                {paymentNotice && <p role="status">{paymentNotice}</p>}
+                {summary.pending_payment && <p className={styles.pending} role="status">
+                  Awaiting confirmation · {formatINR(summary.pending_payment.amount)}<br />
+                  If you have paid, refresh your balance before trying again.
+                </p>}
+                {paymentNotice && !summary.pending_payment && <p role="status">{paymentNotice}</p>}
               </div>
               <dl className="rounded-3xl bg-[#103339] px-6 py-4 text-white">
                 {[
@@ -635,6 +642,7 @@ export function BorrowerPortalClient({ token }: { token: string }) {
                 </div>)}
               </dl>
             </section>
+            <AccountGuide />
             {summary.case_open && (
               <div className={styles.tabs} role="group" aria-label="Account sections">
                 {["Activity", "Promise to pay", "Get help", "Dispute"].map(label => (
@@ -650,9 +658,8 @@ export function BorrowerPortalClient({ token }: { token: string }) {
                 {summary.open_promise ? <p>You already have an open promise for {formatDateIST(summary.open_promise.date)}.</p> :
                   <form onSubmit={submitPromise} className="grid gap-4">
                     <p>Choose a payment date within 60 days. This will not debit your account.</p>
-                    <label>Amount (INR)<input className="mt-2 block w-full rounded-xl border bg-background px-4 py-3" name="amount" type="number" required min="0.01" step="0.01" max={summary.amount_remaining} defaultValue={summary.amount_remaining}/></label>
-                    <label>Payment date<input className="mt-2 block w-full rounded-xl border bg-background px-4 py-3" name="date" type="date" required min={today} max={getDayKeyIST(Date.parse(today)+60*86400000)}/></label>
-                    <Button type="submit" disabled={busy} aria-busy={pending==="promise"}>Confirm promise</Button>
+                    <BorrowerFields limit={summary.amount_remaining} today={today} />
+                    <Button type="submit" disabled={busy} aria-busy={pending==="promise"}>{pending==="promise" ? "Saving…" : "Confirm promise"}</Button>
                   </form>}
                 {promiseNotice && <p role="status">{promiseNotice}</p>}
               </CardContent>
@@ -706,7 +713,7 @@ export function BorrowerPortalClient({ token }: { token: string }) {
                               size="sm"
                               disabled={busy} aria-busy={pending === "receipt-" + p.ref} onClick={() => handleOpenReceipt(p.ref)}
                             >
-                              Receipt
+                              {pending === "receipt-" + p.ref ? "Opening…" : "Receipt"}
                             </Button>
                           ) : (
                             <span className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs capitalize">
@@ -819,6 +826,7 @@ export function BorrowerPortalClient({ token }: { token: string }) {
                       <TextareaField
                         label="Dispute reason" required
                         minLength={5}
+                        error={disputeReason && disputeReason.trim().length < 5 ? "Enter at least five characters." : undefined}
                         maxLength={500}
                         placeholder="Describe your dispute (5 to 500 characters)"
                         value={disputeReason}

@@ -6,6 +6,8 @@ import { ArrowUpRight, CheckCircle2, Clock3, CalendarDays, CircleHelp, ShieldChe
 import { VaultLogo } from "@/components/ui/vault-logo";
 import { formatINR, formatDateIST, formatDateTimeIST, getDayKeyIST } from "@/lib/format";
 import { endpoint, useDemo } from "./use-demo";
+import { AccountGuide } from "./account-guide";
+import { BorrowerFields } from "./borrower-fields";
 import s from "./workspace.module.css";
 
 const options = [
@@ -28,13 +30,17 @@ export function AccountWorkspace({resolve=false}:{resolve?:boolean}) {
   const [notice,notify]=useState("");
   const [busy,setBusy]=useState(false);
   const [receipt,showReceipt]=useState("");
-  if (!data) return <p role="status" className="p-10">{offline?"Demo service unavailable":"Loading account…"}</p>;
+  if (!data) return <div role="status" className={s.loading}>
+    <VaultLogo /><p>{offline?"Demo service unavailable. Reconnecting…":"Loading account…"}</p>
+    {!offline && <div aria-hidden="true" />}
+  </div>;
   const {due,entries,version}=data;
   const money=kind==="Payment"||kind==="Promise";
   const amount=Number(value ?? due);
   const detail=kind==="Promise"?date:reason;
   const existing=kind!=="Payment" && entries.find(e=>e.kind===kind);
   const paid=12000-due;
+  const changed = !!review && review !== version;
   const history=[...entries,{id:"9038-01",kind:"Payment",at:"2026-12-16T11:30:00+05:30",amount:2800,detail:"Simulated UPI"}];
 
   const status=entries.find(e=>e.kind==="Promise");
@@ -53,7 +59,7 @@ export function AccountWorkspace({resolve=false}:{resolve?:boolean}) {
   }
   async function submit(e:React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || offline || changed) return;
     if (!review) {if(money) setValue(String(amount)); setReview(version); notify(""); return;}
     setBusy(true);
     try {
@@ -72,11 +78,12 @@ export function AccountWorkspace({resolve=false}:{resolve?:boolean}) {
       <div className={s.title}><div><span>PERSONAL LOAN　 /　 •••• 9038</span>
         <h1><RevealText text={resolve ? "Resolve your balance" : "Account overview"} /></h1></div>
         <p><ShieldCheck size={16}/> {offline?"Reconnecting…":"Shared demo · No real payments"}</p></div>
+      <AccountGuide />
       <div className={s.grid} data-resolve={resolve}>
         <section className={s.hero}>
           <div><Landmark size={21}/> Sample Finance <small>{due?"Payment due":"Settled"}</small></div>
           <p>Remaining overdue</p><strong>{formatINR(due)}</strong>
-          <div className={s.track}><i style={{width:paid/120+"%"}}/></div>
+          <div className={s.track} role="progressbar" aria-label="Amount paid in rupees" aria-valuenow={paid} aria-valuemax={12000}><i style={{width:paid/120+"%"}}/></div>
           <div>{formatINR(paid)} paid <span>of ₹12,000</span></div>
           <dl><div><dt>Monthly EMI</dt><dd>₹6,000</dd></div><div><dt>Missed EMIs</dt><dd>2</dd></div><div><dt>Overdue since</dt><dd>07 Nov 2026</dd></div></dl>
         </section>
@@ -90,11 +97,18 @@ export function AccountWorkspace({resolve=false}:{resolve?:boolean}) {
             {existing?<p>{kind} already recorded · {existing.detail}</p>:<form onSubmit={submit} key={kind+review}>
               {review ? <><p>{options.find(o=>o[0]===kind)?.[1]} · {money?formatINR(amount):reason} {date&&kind==="Promise"?formatDateIST(date):""}</p><p>{kind==="Payment"?"This updates the shared demo balance only.":"Staff will see this request. No funds will be debited."}</p></> :
               <>
-                {money && <label>Amount (₹)<input type="number" min="1" max={due} step="1" required value={value ?? String(due)} onChange={e=>setValue(e.target.value)} /></label>}
-                {kind==="Promise" && <label>Payment date<input type="date" required min={today} max={getDayKeyIST(Date.parse(today)+60*86400000)} value={date} onChange={e=>setDate(e.target.value)}/></label>}
+                {money && <BorrowerFields wholeRupees limit={due} today={today} amount={value ?? String(due)}
+                  date={date} onAmount={setValue} onDate={setDate} showDate={kind==="Promise"} />}
                 {!money && <label>Reason<select required value={reason} onChange={e=>setReason(e.target.value)}><option value="">Choose a reason</option>{reasons[kind].map(r=><option key={r}>{r}</option>)}</select></label>}
               </>}
-              <div><button type="submit" disabled={busy||offline} aria-busy={busy}>{busy?"Saving…":review?"Confirm demo "+kind.toLowerCase():"Review "+kind.toLowerCase()} <ArrowUpRight size={17}/></button>{review&&<button type="button" disabled={busy} onClick={()=>setReview("")}>Edit</button>}</div>
+              {changed && !busy ? <p role="alert">The account changed. Choose Edit and review the updated balance.</p> :
+                kind==="Payment" && amount > 0 && amount <= due && Number.isInteger(amount) &&
+                <dl className={s.breakdown}>
+                  <div><dt>Due now</dt><dd>{formatINR(due)}</dd></div>
+                  <div><dt>Demo payment</dt><dd>−{formatINR(amount)}</dd></div>
+                  <div><dt>Balance after payment</dt><dd>{formatINR(due - amount)}</dd></div>
+                </dl>}
+              <div><button type="submit" disabled={busy||offline||changed} aria-busy={busy}>{busy?"Saving…":review?"Confirm demo "+kind.toLowerCase():"Review "+kind.toLowerCase()} <ArrowUpRight size={17}/></button>{review&&<button type="button" disabled={busy} onClick={()=>setReview("")}>Edit</button>}</div>
             </form>}
           </>}
           {notice && <p role="status">{notice}</p>}
@@ -105,7 +119,7 @@ export function AccountWorkspace({resolve=false}:{resolve?:boolean}) {
             {e.kind==="Payment"?<CheckCircle2/>:<Clock3/>}
             <div><b>{e.kind==="Payment"?"Payment received":e.kind}</b><p>{formatDateTimeIST(e.at)} · {e.detail}</p></div>
             <div>{e.amount>0 && <b>{formatINR(e.amount)}</b>}
-              {e.kind==="Payment"?<button onClick={()=>showReceipt(receipt===e.id?"":e.id)}>{receipt===e.id?"Hide":"Receipt"}</button>:<p>{e.kind==="Promise"?(fulfilled?"Fulfilled":"Scheduled"):"Submitted"}</p>}</div>
+              {e.kind==="Payment"?<button aria-expanded={receipt===e.id} onClick={()=>showReceipt(receipt===e.id?"":e.id)}>{receipt===e.id?"Hide":"Receipt"}</button>:<p>{e.kind==="Promise"?(fulfilled?"Fulfilled":"Scheduled"):"Submitted"}</p>}</div>
             {receipt===e.id && <aside>Demo receipt · {e.id.slice(0,8)} · Account ending 9038 · {formatINR(e.amount)} · {formatDateTimeIST(e.at)}</aside>}
           </div>)}
           {entries.length>0 && <button className="mt-5 underline underline-offset-4" disabled={busy||offline} onClick={resetDemo}>Restart demo</button>}

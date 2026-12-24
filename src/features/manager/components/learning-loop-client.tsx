@@ -21,6 +21,7 @@ export function LearningLoopClient({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const [changedOnly, setChangedOnly] = React.useState(false);
   const [proposing, setProposing] = React.useState(false);
   const [pendingAction, setPendingAction] = React.useState<{ id: string; action: string } | null>(null);
   const [notes, setNotes] = React.useState<Record<string, string>>({});
@@ -90,7 +91,12 @@ export function LearningLoopClient({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input className="size-4 accent-primary" type="checkbox" checked={changedOnly}
+            onChange={e => setChangedOnly(e.target.checked)} />
+          Only show changed factors
+        </label>
         <Button onClick={handlePropose} aria-busy={proposing} disabled={proposing}>
           <SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden="true" />
           <span>{proposing ? "Checking outcomes..." : "Propose weight update"}</span>
@@ -108,6 +114,8 @@ export function LearningLoopClient({
             const currentW = (p.current_weights ?? {}) as Record<string, number>;
             const proposedW = (p.proposed_weights ?? {}) as Record<string, number>;
             const factors = Object.keys({ ...currentW, ...proposedW });
+            const outcomes = p.metrics as { recovered_cases?: number; unrecovered_cases?: number };
+            const changed = factors.filter(f => currentW[f] !== proposedW[f]);
             const isPending = p.status === "pending";
 
             return (
@@ -131,8 +139,13 @@ export function LearningLoopClient({
                   />
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    <strong className="text-foreground">{changed.length} of {factors.length} weights changed</strong>
+                    {typeof outcomes.recovered_cases === "number" && typeof outcomes.unrecovered_cases === "number" &&
+                      ` · Based on ${outcomes.recovered_cases} recovered and ${outcomes.unrecovered_cases} unrecovered cases`}
+                  </p>
                   <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                    {factors.map((f) => (
+                    {(changedOnly ? changed : factors).map((f) => (
                       <div
                         key={f}
                         className="rounded-lg border border-border bg-muted/30 p-3 text-sm"
@@ -145,6 +158,11 @@ export function LearningLoopClient({
                           <span className="font-semibold text-foreground">
                             {proposedW[f] ?? 0}
                           </span>
+                          {changed.includes(f) && (
+                            <span className="ml-2 rounded-md bg-primary/10 px-1.5 py-0.5 font-medium text-primary">
+                              {proposedW[f] > currentW[f] && "+"}{(proposedW[f] ?? 0) - (currentW[f] ?? 0)}
+                            </span>
+                          )}
                         </p>
                       </div>
                     ))}
@@ -154,6 +172,8 @@ export function LearningLoopClient({
                     <div className="space-y-3 border-t border-border pt-3">
                       <TextareaField
                         label="Review note"
+                        minLength={3}
+                        maxLength={1000}
                         value={notes[p.id] ?? ""}
                         onChange={(e) =>
                           setNotes((prev) => ({ ...prev, [p.id]: e.target.value }))
@@ -178,7 +198,8 @@ export function LearningLoopClient({
                       </div>
                     </div>
                   ) : p.review_note ? (
-                    <p className="text-caption text-muted-foreground">
+                    <p className="break-words text-sm text-muted-foreground">
+                      {p.reviewed_at && <span className="block">Reviewed {formatDateTimeIST(p.reviewed_at)}</span>}
                       Review note: {p.review_note}
                     </p>
                   ) : null}

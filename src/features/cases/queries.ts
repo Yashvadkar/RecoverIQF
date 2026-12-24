@@ -39,8 +39,12 @@ export async function getAgentWorklist(filters: WorklistFilters): Promise<{
   let query = supabase
     .from("case_worklist")
     .select("*", { count: "exact" })
-    .order("risk_score", { ascending: false, nullsFirst: false });
+    .order("risk_score", { ascending: false, nullsFirst: false })
+    .order("id");
 
+  if (filters.city) {
+    query = query.ilike("city", `%${filters.city}%`);
+  }
   if (filters.dpd_bucket) {
     query = query.eq("dpd_bucket", filters.dpd_bucket);
   }

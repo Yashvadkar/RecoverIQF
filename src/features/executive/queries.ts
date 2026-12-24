@@ -30,6 +30,9 @@ export async function getExecutiveOverview(): Promise<{
     supabase.from("dashboard_kpis").select("*").maybeSingle(),
     supabase.from("dashboard_ageing").select("*"),
   ]);
+  if (kpisRes.error || ageingRes.error) {
+    throw new Error("Unable to retrieve the executive summary.");
+  }
   return { kpis: kpisRes.data ?? null, ageing: ageingRes.data ?? [] };
 }
 
@@ -71,7 +74,7 @@ export async function getExecutiveSentiment(): Promise<{
   };
 }
 
-export async function getExecutiveAuditLog(rawPage: string | undefined): Promise<{
+export async function getExecutiveAuditLog(rawPage: string | undefined, role?: string): Promise<{
   rows: AuditLogRow[];
   totalCount: number;
   page: number;
@@ -83,11 +86,14 @@ export async function getExecutiveAuditLog(rawPage: string | undefined): Promise
     DEFAULT_PAGE_SIZE
   );
 
-  const { data, count } = await supabase
-    .from("audit_log")
+  let query = supabase.from("audit_log")
     .select("*", { count: "exact" })
-    .order("id", { ascending: false })
-    .range(from, to);
+    .order("id", { ascending: false });
+
+  if (role === "system") query = query.is("actor_role", null);
+  else if (role) query = query.eq("actor_role", role);
+  const { data, count, error } = await query.range(from, to);
+  if (error) throw new Error("Unable to load the audit log.");
 
   return {
     rows: data ?? [],

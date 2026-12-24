@@ -1682,11 +1682,11 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go, stationActive }:
   const inputRef = React.useRef(null as HTMLInputElement | null)
   const cardRef = React.useRef(null as HTMLDivElement | null)
   React.useEffect(() => {
-    if (!openSignal) return
+    if (!openSignal || !onGetStarted) return
     setOpen(true)
     const t = setTimeout(() => inputRef.current?.focus({ preventScroll: true }), reduced ? 0 : 650)
     return () => clearTimeout(t)
-  }, [openSignal, reduced])
+  }, [openSignal, reduced, onGetStarted])
   React.useEffect(() => {
     const card = cardRef.current
     if (!card || reduced) return
@@ -1713,6 +1713,7 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go, stationActive }:
   }, [reduced])
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!onGetStarted || state === "sending") return
     if (!open) {
       setOpen(true)
       setTimeout(() => inputRef.current?.focus(), reduced ? 0 : 420)
@@ -1724,7 +1725,7 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go, stationActive }:
       return
     }
     setState("sending")
-    const ok = await settle(onGetStarted ? () => onGetStarted(email.trim()) : undefined, 900)
+    const ok = await settle(() => onGetStarted(email.trim()), 900)
     setState(ok ? "done" : "error")
   }
   return (
@@ -1741,12 +1742,17 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go, stationActive }:
                 <Marked text={c.title ?? "Ready to experience\n" + brand + " Treasury?"} />
               </h2>
               <p>{c.text ?? "Get started in less than five minutes. Flexible, secure and streamlined banking for every fund you manage."}</p>
-              {state === "done" ? (
+              {!onGetStarted ? (
+                <>
+                  <p>Pilot requests are currently unavailable. Explore a sample case instead.</p>
+                  <a className="ttl-btn ttl-btn-glass" href="#architecture-previews" onClick={go("#architecture-previews")}>Try simulator</a>
+                </>
+              ) : state === "done" ? (
                 <div className="ttl-cta-done" role="status">
                   <span className="ttl-done-ic">
                     <Icon d={I.check} size={16} stroke={2.4} />
                   </span>
-                  Check {email.trim()} for your setup link.
+                  Pilot request received.
                 </div>
               ) : (
                 <form className="ttl-cta-row" onSubmit={submit} noValidate>
